@@ -512,27 +512,53 @@ TEST_F(OmniPicker3Test, MixControlByStrokeNegativeAtClosedEnd) {
   std::this_thread::sleep_for(kStrokeSettleTime);
 }
 
-// GetStroke is a read-only 0x14 request: once settled it reports the target, and repeated reads
-// stay put. Hardware runs on 2026-11-09 drifted at most 4 counts over five reads at rest.
+// GetStroke is a read-only 0x14 request. Confirm the gripper has settled near
+// the target before measuring drift; a fixed delay can end during its approach.
 TEST_F(OmniPicker3Test, GetStrokeReadsWithoutMoving) {
   RequireDevice();
 
   constexpr int16_t kTarget = 5000;  // 50.00 mm
   constexpr int16_t kMaxDriftAtRest = 50;  // 0.50 mm
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
   ASSERT_TRUE(hand_->MixControlByStroke(kTarget).has_value()) << "no reply to the move command";
   std::this_thread::sleep_for(kStrokeSettleTime);
 
+  std::vector<int> settling_reads;
+  bool settled = false;
+  while (std::chrono::steady_clock::now() < deadline) {
+    const auto stroke = hand_->GetStroke();
+    ASSERT_TRUE(stroke.has_value()) << "no reply while waiting for the stroke to settle";
+    settling_reads.push_back(*stroke);
+    if (settling_reads.size() >= 5) {
+      const auto first = settling_reads.end() - 5;
+      const auto [lo, hi] = std::minmax_element(first, settling_reads.end());
+      if (*hi - *lo <= 10 && *lo >= kTarget - kStrokeTolerance
+          && *hi <= kTarget + kStrokeTolerance) {
+        settled = true;
+        break;
+      }
+    }
+    std::this_thread::sleep_until(std::min(deadline,
+        std::chrono::steady_clock::now() + std::chrono::milliseconds(200)));
+  }
+  AgilinkLogger::get().infof(TAG, "[GetStroke] settling reads: %s", JoinValues(settling_reads).c_str());
+  ASSERT_TRUE(settled) << "stroke did not settle near " << kTarget
+                       << " within 5 seconds: " << JoinValues(settling_reads);
+
   std::vector<int> reads;
   for (int i = 0; i < 5; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
     const std::optional<int16_t> stroke = hand_->GetStroke();
     ASSERT_TRUE(stroke.has_value()) << "no reply to read " << i;
     reads.push_back(*stroke);
-    std::this_thread::sleep_for(std::chrono::milliseconds(200));
   }
   AgilinkLogger::get().infof(TAG, "[GetStroke] reads at rest: %s", JoinValues(reads).c_str());
 
+  for (const int stroke : reads) {
+    EXPECT_NEAR(stroke, kTarget, kStrokeTolerance) << "read does not match the settled target";
+  }
+  reads.push_back(settling_reads.back());
   const auto [lo, hi] = std::minmax_element(reads.begin(), reads.end());
-  EXPECT_NEAR(reads.front(), kTarget, kStrokeTolerance) << "read does not match the settled target";
   EXPECT_LE(*hi - *lo, kMaxDriftAtRest) << "stroke changed between read-only requests";
 }
 
