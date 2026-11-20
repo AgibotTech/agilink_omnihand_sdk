@@ -150,9 +150,14 @@ std::unique_ptr<oh::OmniPicker3> CreateHandForTransport() {
                                            static_cast<uint8_t>(g_canfd_id),
                                            static_cast<uint8_t>(g_channel_id));
     case CanfdTransport::kPcan:
+#ifdef _WIN32
       return agilink::omnihand::OmniPicker3::createHandByPcan(
           kFactoryHandType, device_id, static_cast<uint8_t>(g_canfd_id),
           static_cast<uint8_t>(g_channel_id));
+#else
+      AgilinkLogger::get().errorf(TAG, "On Linux use -d socketcan --can-if can0 for PCAN");
+      return nullptr;
+#endif
     case CanfdTransport::kSocketCan:
 #if defined(__linux__)
       return OmniPicker3::createHandSocketCan(kFactoryHandType, device_id, g_can_if);

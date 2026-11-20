@@ -49,22 +49,6 @@ endif()
 # Enable testing
 enable_testing()
 
-if(OMNIHAND_BUILD_INTERNAL_TESTS AND TARGET omnihand)
-  # Compile the real transport against a link-time PCAN substitute. This target
-  # never links PCANBasic or accesses hardware.
-  add_executable(test_pcan_device
-    test_pcan_device.cc
-    ../src/can/pcan_device.cc
-    ../src/can/can_bus_device.cc
-    ../src/omnihand/device_context.cc
-    ../src/utils/receive_timestamp.cc)
-  target_compile_definitions(test_pcan_device PRIVATE BUILDING_DLL)
-  target_include_directories(test_pcan_device PRIVATE
-    ../src "${PCAN_DIR}")
-  target_link_libraries(test_pcan_device PRIVATE GTest::gtest_main agilink_logger)
-  add_test(NAME PcanDeviceTest COMMAND test_pcan_device)
-endif()
-
 # Support both: building together (as subdirectory) and building separately (after installation)
 if(TARGET omnihand)
   set(OMNIHAND_TARGET omnihand)

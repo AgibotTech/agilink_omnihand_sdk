@@ -31,6 +31,7 @@ static int g_request_interval = 5;  // Default: 5ms
 static std::string g_device_type = "zlgcan";  // Default: zlgcan
 static uint8_t g_can_device_index = 0;
 static uint8_t g_can_channel = 0;
+static std::string g_can_interface = "can0";
 static bool g_model_m = false;  // --model m selects the Lite M solver.
 // Global variables for RS-485 serial connection
 static std::string g_serial_port = "/dev/ttyUSB0";  // Default serial port
@@ -109,6 +110,7 @@ class OmniHand3LiteTest : public ::testing::Test {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
+#ifdef _WIN32
       hand_ = g_model_m
           ? agilink::omnihand::OmniHand3Lite::createHandMByPcan(
                 agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
@@ -116,6 +118,16 @@ class OmniHand3LiteTest : public ::testing::Test {
           : agilink::omnihand::OmniHand3Lite::createHandByPcan(
                 agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
                 g_can_device_index, g_can_channel);
+#else
+      GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
+#endif
+    } else if (device_type == "socketcan") {
+#ifdef __linux__
+      hand_ = g_model_m ? OmniHand3Lite::createHandMSocketCan(
+          HandType::LEFT, kUseProtocolDefaultIds, g_can_interface) :
+          OmniHand3Lite::createHandSocketCan(
+          HandType::LEFT, kUseProtocolDefaultIds, g_can_interface);
+#endif
     } else if (device_type == "hcan") {
       hand_ = g_model_m ? OmniHand3Lite::createHandMByHcan(
           HandType::LEFT, kUseProtocolDefaultIds, g_can_device_index, g_can_channel) :
@@ -149,6 +161,9 @@ class OmniHand3LiteTest : public ::testing::Test {
       AgilinkLogger::get().infof(TAG, "Using request interval: %d ms", request_interval);
     }
     AgilinkLogger::get().infof(TAG, "Using device type: %s", device_type.c_str());
+    if (device_type == "socketcan") {
+      AgilinkLogger::get().infof(TAG, "SocketCAN interface: %s", g_can_interface.c_str());
+    }
     if (device_type == "rs485") {
       AgilinkLogger::get().infof(TAG, "Serial port: %s", g_serial_port.c_str());
     }
@@ -1104,13 +1119,20 @@ int main(int argc, char** argv) {
       g_request_interval = std::stoi(argv[++i]);
     } else if ((arg == "-d" || arg == "--device") && i + 1 < argc) {
       std::string device_arg = argv[++i];
-      if (device_arg == "zlgcan" || device_arg == "hcan" || device_arg == "pcan" || device_arg == "rs485") {
+      if (device_arg == "zlgcan" || device_arg == "hcan" || device_arg == "pcan" ||
+          device_arg == "socketcan" || device_arg == "rs485") {
         g_device_type = device_arg;
       } else {
-        AgilinkLogger::get().errorf(TAG, "[Error]: -d value must be 'zlgcan', 'hcan', 'pcan', or 'rs485', got: %s",
+        AgilinkLogger::get().errorf(TAG, "[Error]: -d value must be 'zlgcan', 'hcan', 'pcan', 'socketcan', or 'rs485', got: %s",
                                 device_arg.c_str());
         return 1;
       }
+    } else if (arg == "--can-if") {
+      if (i + 1 == argc || argv[i + 1][0] == '\0' || argv[i + 1][0] == '-') {
+        AgilinkLogger::get().errorf(TAG, "Missing interface name for --can-if");
+        return 1;
+      }
+      g_can_interface = argv[++i];
     } else if (arg == "--model" && i + 1 < argc) {
       const std::string model = argv[++i];
       if (model != "s" && model != "m") {
@@ -1145,16 +1167,24 @@ int main(int argc, char** argv) {
         return 1;
       }
     } else if (arg == "--help" || arg == "-h") {
-      AgilinkLogger::get().infof(TAG, "Usage: %s [--request-interval MS] [-d DEVICE] [-i INDEX] [-c CHANNEL] [-p PORT] [--device-id ID] [--model s|m]", argv[0]);
+      AgilinkLogger::get().infof(TAG, "Usage: %s [--request-interval MS] [-d DEVICE] [-i INDEX] [-c CHANNEL] [--can-if NAME] [-p PORT] [--device-id ID] [--model s|m]", argv[0]);
       AgilinkLogger::get().infof(TAG, "  --model s|m           Lite model for timestamp tests (default: s)");
       AgilinkLogger::get().infof(TAG, "  --request-interval MS  Set request interval in ms (default: 5)");
-      AgilinkLogger::get().infof(TAG, "  -d DEVICE              Device type: zlgcan | hcan | pcan | rs485 (default: zlgcan)");
-      AgilinkLogger::get().infof(TAG, "  -i INDEX / -c CHANNEL  CAN adapter/channel index (0-255, default: 0)");
+      AgilinkLogger::get().infof(TAG, "  -d DEVICE              Device type: zlgcan | hcan | pcan | socketcan (Linux) | rs485 (default: zlgcan)");
+      AgilinkLogger::get().infof(TAG, "  -i INDEX / -c CHANNEL  ZLG/HCAN/PCAN adapter/channel index (0-255, default: 0)");
+      AgilinkLogger::get().infof(TAG, "  --can-if NAME          SocketCAN interface name (default: can0)");
       AgilinkLogger::get().infof(TAG, "  -p PORT                Serial port for rs485 (default: /dev/ttyUSB0)");
       AgilinkLogger::get().infof(TAG, "  --device-id ID         Optional target ID in [1, 0x7f]; omitted means discovery only");
       return 0;
     }
   }
+
+#ifndef __linux__
+  if (g_device_type == "socketcan") {
+    AgilinkLogger::get().errorf(TAG, "SocketCAN is only supported on Linux");
+    return 1;
+  }
+#endif
 
   if (g_device_id_specified && (g_device_id < 1 || g_device_id > 0x7F)) {
     AgilinkLogger::get().errorf(

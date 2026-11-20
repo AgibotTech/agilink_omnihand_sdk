@@ -65,6 +65,11 @@ inline void PrintUsage(const char* program,
   std::cout << "Usage: " << program << " [options]\n"
             << "  -d, --device NAME  Transport:";
   for (const auto device : devices) {
+#ifndef _WIN32
+    if (device == "pcan") {
+      continue;
+    }
+#endif
     std::cout << ' ' << device;
   }
   std::cout
@@ -127,7 +132,11 @@ inline Options ParseOptions(int argc, char** argv,
   if (!Contains(devices, options.device)) {
     throw std::invalid_argument("Unsupported transport: " + options.device);
   }
-#ifndef __linux__
+#ifdef __linux__
+  if (options.device == "pcan") {
+    throw std::invalid_argument("On Linux use -d socketcan --can-if can0 for PCAN");
+  }
+#else
   if (options.device == "socketcan") {
     throw std::invalid_argument("SocketCAN is only supported on Linux");
   }
