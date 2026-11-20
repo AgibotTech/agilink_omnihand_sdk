@@ -9,7 +9,7 @@
  *   ./test_omnipicker_3 [-d TRANSPORT] [-c CHANNEL] [-i CANFD_ID] [-f INTERVAL]
  *                       [--device-id ID] [--can-if IF] [-p PORT]
  *
- *   -d TRANSPORT     Backend: zlgcan | hcan | socketcan | rs485 (default: zlgcan)
+ *   -d TRANSPORT     Backend: zlgcan | hcan | pcan | socketcan | rs485 (default: zlgcan)
  *   -p PORT          Serial port for rs485, e.g. /dev/ttyUSB0 or COM7 (required).
  *                    A positional port after -d rs485 is also accepted.
  *   --device-id ID   Hand device ID to address (default: 1). Unlike the O10 tests this
@@ -17,8 +17,8 @@
  *                    because writing the device id is inherently risky and a failed
  *                    restore leaves the unit unreachable.
  *   --can-if IF      SocketCAN interface name, socketcan only (default: can0)
- *   -c CHANNEL       CAN channel index for zlgcan / hcan (default: 0)
- *   -i CANFD_ID      Adapter device index for zlgcan / hcan (default: 0)
+ *   -c CHANNEL       CAN channel index for zlgcan / hcan / pcan (default: 0)
+ *   -i CANFD_ID      Adapter device index for zlgcan / hcan / pcan (default: 0)
  *   -f INTERVAL      Request interval in ms (default: 5, max: 100)
  *
  * @note Registers known to be unimplemented on current OP3 firmware (0x03 current
@@ -63,6 +63,7 @@ namespace oh = agilink::omnihand;
 enum class CanfdTransport {
   kZlgcan,
   kHcan,
+  kPcan,
   kSocketCan,
   kRs485,
 };
@@ -110,11 +111,14 @@ std::optional<CanfdTransport> ParseTransport(std::string s) {
   std::transform(s.begin(), s.end(), s.begin(),
                  [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   if (s == "zlgcan") return CanfdTransport::kZlgcan;
+  if (s == "pcan") {
+    return CanfdTransport::kPcan;
+  }
   if (s == "hcan") return CanfdTransport::kHcan;
   if (s == "socketcan") return CanfdTransport::kSocketCan;
   if (s == "rs485") return CanfdTransport::kRs485;
   std::cerr << "Invalid -d value: " << s
-            << "; expected zlgcan, hcan, socketcan or rs485\n";
+            << "; expected zlgcan, hcan, pcan, socketcan or rs485\n";
   return std::nullopt;
 }
 
@@ -145,6 +149,10 @@ std::unique_ptr<oh::OmniPicker3> CreateHandForTransport() {
       return OmniPicker3::createHandByHcan(kFactoryHandType, device_id,
                                            static_cast<uint8_t>(g_canfd_id),
                                            static_cast<uint8_t>(g_channel_id));
+    case CanfdTransport::kPcan:
+      return agilink::omnihand::OmniPicker3::createHandByPcan(
+          kFactoryHandType, device_id, static_cast<uint8_t>(g_canfd_id),
+          static_cast<uint8_t>(g_channel_id));
     case CanfdTransport::kSocketCan:
 #if defined(__linux__)
       return OmniPicker3::createHandSocketCan(kFactoryHandType, device_id, g_can_if);
@@ -975,12 +983,12 @@ int main(int argc, char** argv) {
           << "OmniPicker 3 Test\n\n"
           << "Usage: " << argv[0] << " [options]\n\n"
           << "Options:\n"
-          << "  -d, --device NAME    zlgcan | hcan | socketcan | rs485 (default: zlgcan)\n"
+          << "  -d, --device NAME    zlgcan | hcan | pcan | socketcan | rs485 (default: zlgcan)\n"
           << "  -p, --port PORT      RS485 serial port (required for rs485), baudrate 460800\n"
           << "                       A positional port after -d rs485 is also accepted\n"
           << "  --device-id ID       hand device ID to address (default: 1); never written by this suite\n"
-          << "  -c CHANNEL           CAN channel (zlgcan/hcan), default 0\n"
-          << "  -i CANFD_ID          adapter index (zlgcan/hcan), default 0\n"
+          << "  -c CHANNEL           CAN channel (zlgcan/hcan/pcan), default 0\n"
+          << "  -i CANFD_ID          adapter index (zlgcan/hcan/pcan), default 0\n"
           << "  --can-if IFACE       SocketCAN iface (socketcan), default can0\n"
           << "  -f INTERVAL          request interval ms, default 5, max 100\n"
           << "\nExample:\n"
@@ -1021,6 +1029,9 @@ int main(int argc, char** argv) {
       break;
     case CanfdTransport::kHcan:
       AgilinkLogger::get().infof(TAG, "Transport: hcan");
+      break;
+    case CanfdTransport::kPcan:
+      AgilinkLogger::get().infof(TAG, "Transport: pcan");
       break;
     case CanfdTransport::kSocketCan:
       AgilinkLogger::get().infof(TAG, "Transport: socketcan  can_if=%s", g_can_if.c_str());

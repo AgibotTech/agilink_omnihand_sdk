@@ -54,7 +54,11 @@ class OmniHand3UltraMTest : public ::testing::Test {
  protected:
   void SetUp() override {
     std::string device_type = GetDeviceType();
-    if (device_type == "hcan") {
+    if (device_type == "pcan") {
+      hand_ = agilink::omnihand::OmniHand3UltraM::createHandByPcan(
+          g_hand_type, g_device_id, g_can_device_index, g_can_channel);
+      AgilinkLogger::get().infof(TAG, "Using PCAN device");
+    } else if (device_type == "hcan") {
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByHcan(
           g_hand_type, g_device_id,
           g_can_device_index, g_can_channel);
@@ -589,7 +593,7 @@ int main(int argc, char** argv) {
       }
     } else if (arg == "-d" && i + 1 < argc) {
       std::string device_type = argv[i + 1];
-      if (device_type == "zlgcan" || device_type == "hcan" || device_type == "socketcan") {
+      if (device_type == "zlgcan" || device_type == "hcan" || device_type == "pcan" || device_type == "socketcan") {
         g_device_type = device_type;
         ++i;
         continue;
@@ -654,7 +658,7 @@ int main(int argc, char** argv) {
       AgilinkLogger::get().infof(TAG, "Usage: %s [-f INTERVAL] [-d DEVICE] [-i INDEX] [-c CHANNEL] [--can-if INTERFACE] [--device-id ID] [--hand left|right]", argv[0]);
       AgilinkLogger::get().infof(TAG, "  --device-id       Target hand ID (0-127, default: 0 for discovery); revision is detected automatically");
       AgilinkLogger::get().infof(TAG, "  -f INTERVAL       Set CAN request interval (0-100ms, default: 5ms)");
-      AgilinkLogger::get().infof(TAG, "  -d DEVICE         Set CAN device type (zlgcan, hcan or socketcan, default: zlgcan)");
+      AgilinkLogger::get().infof(TAG, "  -d DEVICE         Set CAN device type (zlgcan, hcan, pcan or socketcan, default: zlgcan)");
       AgilinkLogger::get().infof(TAG, "  -i INDEX          CAN adapter index (0-255, default: 0)");
       AgilinkLogger::get().infof(TAG, "  -c CHANNEL        CAN channel index (0-255, default: 0)");
       AgilinkLogger::get().infof(TAG, "  --can-if NAME     SocketCAN interface name (default: can0)");

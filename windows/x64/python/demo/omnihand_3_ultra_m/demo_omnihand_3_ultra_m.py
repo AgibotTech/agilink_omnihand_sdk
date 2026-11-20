@@ -18,7 +18,7 @@ import omnihand
 
 def parse_options():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("-d", choices=("zlgcan", "hcan", "socketcan"), default="zlgcan")
+    parser.add_argument("-d", choices=("zlgcan", "hcan", "pcan", "socketcan"), default="zlgcan")
     parser.add_argument("-i", type=int, default=0, help="CAN adapter index")
     parser.add_argument("-c", type=int, default=0, help="CAN channel")
     parser.add_argument("--can-if", default="can0", help="SocketCAN interface")
@@ -52,6 +52,10 @@ def create_hand(options):
             raise RuntimeError("SocketCAN is unavailable on this platform")
         hand = omnihand.OmniHand3UltraM.create_hand_socketcan(
             **common, can_interface=options.can_if,
+        )
+    elif options.d == "pcan":
+        hand = omnihand.OmniHand3UltraM.create_hand_by_pcan(
+            **common, canfd_device_id=options.i, canfd_channel_id=options.c,
         )
     elif options.d == "hcan":
         hand = omnihand.OmniHand3UltraM.create_hand_by_hcan(
