@@ -75,7 +75,8 @@ inline void PrintUsage(const char* program,
       << "  -f MS              Request interval after connection\n"
       << "  -t MS              Receive timeout after connection\n"
       << "  -v, --verbose      Print raw communication frames\n";
-  if (Contains(devices, "zlgcan") || Contains(devices, "hcan")) {
+  if (Contains(devices, "zlgcan") || Contains(devices, "hcan") ||
+      Contains(devices, "pcan")) {
     std::cout << "  -i INDEX           CAN adapter index (default: 0)\n"
               << "  -c CHANNEL         CAN channel index (default: 0)\n"
               << "  --serial SERIAL    Select CAN adapter by serial, not -i\n"
@@ -131,7 +132,8 @@ inline Options ParseOptions(int argc, char** argv,
     throw std::invalid_argument("SocketCAN is only supported on Linux");
   }
 #endif
-  const bool can = options.device == "zlgcan" || options.device == "hcan";
+  const bool can = options.device == "zlgcan" || options.device == "hcan" ||
+                   options.device == "pcan";
   const bool serial = options.device == "rs485" || options.device == "usb";
   const bool socketcan = options.device == "socketcan";
   bool index_set = false;
@@ -239,12 +241,16 @@ inline std::shared_ptr<agilink::omnihand::DeviceContext> MakeContext(
                            : agilink::omnihand::HandType::LEFT;
   context->device_id = options.device_id;
   context->show_data_details = options.verbose;
-  if (options.device == "zlgcan" || options.device == "hcan") {
+  if (options.device == "zlgcan" || options.device == "hcan" ||
+                   options.device == "pcan") {
     agilink::omnihand::CanConnectionInfo can;
     can.adapter =
         options.device == "hcan"
             ? agilink::omnihand::CanConnectionInfo::UsbCanAdapter::HCAN
             : agilink::omnihand::CanConnectionInfo::UsbCanAdapter::ZLG;
+    if (options.device == "pcan") {
+      can.adapter = agilink::omnihand::CanConnectionInfo::UsbCanAdapter::PCAN;
+    }
     can.adapter_index = options.adapter_index;
     can.channel = static_cast<uint8_t>(
         options.channel + (second && options.second_serial.empty() ? 1 : 0));

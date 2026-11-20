@@ -31,10 +31,12 @@ struct CanConnectionInfo {
   enum class UsbCanAdapter {
     ZLG,
     HCAN,
+    PCAN,
   };
   UsbCanAdapter adapter = UsbCanAdapter::ZLG;
   uint8_t adapter_index = 0;
   uint8_t channel = 0;
+  // PCAN uses the identity returned by ScanPcanDevices() (GUID or handle).
   std::string serial_number;
 };
 

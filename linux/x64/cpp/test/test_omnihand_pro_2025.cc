@@ -2,6 +2,7 @@
 // AGILINK OmniHand SDK is licensed under Mulan PSL v2.
 
 #include <gtest/gtest.h>
+#include <stdexcept>
 #include "timestamp_test_utils.h"
 #include <algorithm>
 #include <chrono>
@@ -24,6 +25,8 @@ static int g_request_interval = 5;  // Default: 5ms
 
 // Global variable to store device type from command line argument
 static std::string g_device_type = "zlgcan";  // Default: zlgcan
+static uint8_t g_can_device_index = 0;
+static uint8_t g_can_channel = 0;
 
 // Helper function to get request interval
 static int GetRequestInterval() {
@@ -40,12 +43,18 @@ class OmniHandPro2025Test : public ::testing::Test {
   void SetUp() override {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
-    if (device_type == "hcan") {
+    if (device_type == "pcan") {
+      hand_ = agilink::omnihand::OmniHandPro2025::createHandByPcan(
+          agilink::omnihand::HandType::LEFT,
+          agilink::omnihand::OmniHandPro2025::kDefaultHandDeviceId,
+          g_can_device_index, g_can_channel);
+      AgilinkLogger::get().infof(TAG, "Using PCAN device");
+    } else if (device_type == "hcan") {
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByHcan(
           agilink::omnihand::HandType::LEFT,  // hand_type: left hand
           1,                                  // hand_device_id: hand device ID
-          0,                                  // canfd_device_id: HCAN device index
-          0                                   // canfd_channel_id: CAN channel index (0=can0, 1=can1)
+          g_can_device_index,
+          g_can_channel
       );
       AgilinkLogger::get().infof(TAG, "Using HCAN device");
     } else {
@@ -53,10 +62,13 @@ class OmniHandPro2025Test : public ::testing::Test {
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByZlgcan(
           agilink::omnihand::HandType::LEFT,  // hand_type: left hand
           1,                                  // hand_device_id: hand device ID
-          0,                                  // canfd_device_id: USB CANFD adapter device index
-          0                                   // canfd_channel_id: CAN channel index (0=can0, 1=can1)
+          g_can_device_index,
+          g_can_channel
       );
       AgilinkLogger::get().infof(TAG, "Using ZLG CAN device");
+    }
+    if (!hand_ || !hand_->Init()) {
+      GTEST_SKIP() << "Device not available";
     }
     // hand_->ShowDataDetails(true);
     int request_interval = GetRequestInterval();
@@ -795,19 +807,42 @@ int main(int argc, char** argv) {
     } else if (arg == "-d" && i + 1 < argc) {
       // Parse device type argument
       std::string device_type = argv[i + 1];
-      if (device_type == "zlgcan" || device_type == "hcan") {
+      if (device_type == "zlgcan" || device_type == "hcan" || device_type == "pcan") {
         g_device_type = device_type;
         ++i;  // Skip the next argument (the device type value)
         continue;
       } else {
-        AgilinkLogger::get().errorf(TAG, "[Error]: -d value must be 'zlgcan' or 'hcan', got: %s", device_type.c_str());
+        AgilinkLogger::get().errorf(TAG, "[Error]: -d value must be 'zlgcan', 'hcan', or 'pcan', got: %s", device_type.c_str());
         return 1;
       }
+    } else if (arg == "-i" || arg == "-c") {
+      if (i + 1 >= argc) {
+        AgilinkLogger::get().errorf(TAG, "Missing value for %s", arg.c_str());
+        return 1;
+      }
+      try {
+        size_t consumed = 0;
+        const std::string value = argv[++i];
+        const int number = std::stoi(value, &consumed);
+        if (consumed != value.size() || number < 0 || number > 255) {
+          throw std::out_of_range("CAN adapter/channel must be in [0, 255]");
+        }
+        if (arg == "-i") {
+          g_can_device_index = static_cast<uint8_t>(number);
+        } else {
+          g_can_channel = static_cast<uint8_t>(number);
+        }
+      } catch (const std::exception&) {
+        AgilinkLogger::get().errorf(TAG, "Invalid value for %s", arg.c_str());
+        return 1;
+      }
+      continue;
     } else if (arg == "--help" || arg == "-h") {
-      std::cout << "Usage: " << argv[0] << " [-f INTERVAL] [-d DEVICE]" << std::endl;
+      std::cout << "Usage: " << argv[0] << " [-f INTERVAL] [-d DEVICE] [-i INDEX] [-c CHANNEL]" << std::endl;
       std::cout << "  -f INTERVAL  Set CAN request interval (0-100ms, 0=no limit, default: 5ms)" << std::endl;
-      std::cout << "  -d DEVICE    Set CAN device type (zlgcan or hcan, default: zlgcan)" << std::endl;
+      std::cout << "  -d DEVICE    Set CAN device type (zlgcan, hcan or pcan, default: zlgcan)" << std::endl;
       std::cout << std::endl;
+      std::cout << "  -i INDEX / -c CHANNEL  CAN adapter/channel index (0-255, default: 0)" << std::endl;
       std::cout << "Examples:" << std::endl;
       std::cout << "  " << argv[0] << " -f 10" << std::endl;
       std::cout << "  " << argv[0] << " -d hcan" << std::endl;

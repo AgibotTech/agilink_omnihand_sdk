@@ -40,7 +40,7 @@ def main():
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'socketcan', 'rs485', 'usb'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan', 'socketcan', 'rs485', 'usb'], default='zlgcan',
                         help='Device type: zlgcan, hcan, rs485, usb (CDC serial), socketcan (Linux only), default: zlgcan')
     parser.add_argument('-t', '--hand-type', choices=['left', 'right'], default='right',
                         help='Hand type: left or right, default: right')
@@ -63,7 +63,14 @@ def main():
     print("OmniHand 2025 Mix Control Demo - POSITION_TORQUE")
     print("=" * 60)
 
-    if args.device == 'hcan':
+    if args.device == 'pcan':
+        hand = OmniHand2025.create_hand_by_pcan(
+            hand_type=hand_type,
+            hand_device_id=hand_device_id,
+            canfd_device_id=args.canfd_device_id,
+            canfd_channel_id=args.canfd_channel_id
+        )
+    elif args.device == 'hcan':
         hand = OmniHand2025.create_hand_by_hcan(
             hand_type=hand_type,
             hand_device_id=hand_device_id,

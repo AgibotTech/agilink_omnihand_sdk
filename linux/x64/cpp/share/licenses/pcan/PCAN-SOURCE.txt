@@ -1,0 +1,12 @@
+PCAN-Basic for Linux
+
+This package includes libpcanbasic.so.4, built from unmodified PEAK PCAN-Basic
+4.10.0.4 sources. The library is licensed under GNU LGPL version 2.1 or later.
+See PCAN-LICENSE.txt (or license.txt) and the accompanying LGPL license text.
+
+The complete corresponding library sources and build script are provided as
+the separate pcanbasic-source.tar.gz asset in the same OmniHand SDK release:
+
+https://github.com/AgibotTech/agilink_omnihand_sdk/releases/download/v1.1.12/pcanbasic-source.tar.gz
+
+The source archive is shared by the Linux x64 and aarch64 runtime packages.

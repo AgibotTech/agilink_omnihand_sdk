@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2025, Agibot Co., Ltd.
+// Copyright (c) 2025, Agibot Co., Ltd.
 // AGILINK OmniHand SDK is licensed under Mulan PSL v2
 
 /**
@@ -216,6 +216,18 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   // Invalid configuration/reuse throws; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3UltraM> CreateHand(
       std::shared_ptr<DeviceContext> context);
+
+  // Creates and initializes via PCAN-Basic; initialization failure returns nullptr.
+  static std::unique_ptr<OmniHand3UltraM> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  // Uses the exact device identity returned by ScanPcanDevices().
+  static std::unique_ptr<OmniHand3UltraM> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
 
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
