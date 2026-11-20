@@ -106,6 +106,14 @@ O10 和 O12 测试程序支持 `-f FREQ` 参数来设置 CAN 请求频率：
 - [English Documentation](README.md)
 ## 时间戳接口测试
 
+H3L gtest 支持 `-d socketcan`（Linux），用 `--can-if` 指定接口，默认 `can0`。
+默认型号为 Lite S，Lite M 使用 `--model m`：
+
+```sh
+test_omnihand_3_lite -d socketcan --can-if can0
+test_omnihand_3_lite -d socketcan --can-if can1 --model m
+```
+
 OP3 gtest 支持 `-d zlgcan`、`-d hcan`、`-d socketcan`（Linux）和
 `-d rs485`。RS485 波特率固定为 460800，必须指定串口：
 
