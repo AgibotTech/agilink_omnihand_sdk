@@ -110,6 +110,7 @@ class OmniHand3LiteTest : public ::testing::Test {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
+#ifdef _WIN32
       hand_ = g_model_m
           ? agilink::omnihand::OmniHand3Lite::createHandMByPcan(
                 agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
@@ -117,6 +118,9 @@ class OmniHand3LiteTest : public ::testing::Test {
           : agilink::omnihand::OmniHand3Lite::createHandByPcan(
                 agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
                 g_can_device_index, g_can_channel);
+#else
+      GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
+#endif
     } else if (device_type == "socketcan") {
 #ifdef __linux__
       hand_ = g_model_m ? OmniHand3Lite::createHandMSocketCan(

@@ -56,7 +56,8 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
   static std::unique_ptr<OmniPicker3> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-  // Creates and initializes via PCAN-Basic; initialization failure returns nullptr.
+#ifdef _WIN32
+  // Windows PCAN-Basic; initialization failure returns nullptr.
   static std::unique_ptr<OmniPicker3> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -67,6 +68,7 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       HandType hand_type, uint8_t hand_device_id,
       const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id

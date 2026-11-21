@@ -40,10 +40,6 @@ sudo rm -f "$PREFIX/lib/libomnihand_server.a" \
 sudo cp -r "$SCRIPT_DIR/cpp/include/"* "$PREFIX/include/"
 sudo cp -P "$SCRIPT_DIR/cpp/lib/"* "$PREFIX/lib/"
 sudo cp "$SCRIPT_DIR/cpp/share/cmake/omnihand/"* "$PREFIX/share/cmake/omnihand/"
-if [[ -d "$SCRIPT_DIR/cpp/share/licenses/pcan" ]]; then
-    sudo mkdir -p "$PREFIX/share/licenses/pcan"
-    sudo cp "$SCRIPT_DIR/cpp/share/licenses/pcan/"* "$PREFIX/share/licenses/pcan/"
-fi
 sudo ldconfig 2>/dev/null || true
 
 # Install Python wheel (automatically select the correct one for current Python version)

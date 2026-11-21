@@ -55,9 +55,13 @@ class OmniHand3UltraMTest : public ::testing::Test {
   void SetUp() override {
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
+#ifdef _WIN32
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByPcan(
           g_hand_type, g_device_id, g_can_device_index, g_can_channel);
       AgilinkLogger::get().infof(TAG, "Using PCAN device");
+#else
+      GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
+#endif
     } else if (device_type == "hcan") {
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByHcan(
           g_hand_type, g_device_id,

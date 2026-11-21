@@ -27,6 +27,7 @@ static int g_request_interval = 5;  // Default: 5ms
 static std::string g_device_type = "zlgcan";  // Default: zlgcan
 static uint8_t g_can_device_index = 0;
 static uint8_t g_can_channel = 0;
+static std::string g_can_interface = "can0";
 
 // Helper function to get request interval
 static int GetRequestInterval() {
@@ -44,11 +45,24 @@ class OmniHandPro2025Test : public ::testing::Test {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
+#ifdef _WIN32
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByPcan(
           agilink::omnihand::HandType::LEFT,
           agilink::omnihand::OmniHandPro2025::kDefaultHandDeviceId,
           g_can_device_index, g_can_channel);
       AgilinkLogger::get().infof(TAG, "Using PCAN device");
+#else
+      GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
+#endif
+    } else if (device_type == "socketcan") {
+#ifdef __linux__
+      hand_ = agilink::omnihand::OmniHandPro2025::createHandSocketCan(
+          agilink::omnihand::HandType::LEFT,
+          agilink::omnihand::OmniHandPro2025::kDefaultHandDeviceId,
+          g_can_interface);
+#else
+      GTEST_SKIP() << "SocketCAN requires Linux";
+#endif
     } else if (device_type == "hcan") {
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByHcan(
           agilink::omnihand::HandType::LEFT,  // hand_type: left hand
@@ -807,14 +821,22 @@ int main(int argc, char** argv) {
     } else if (arg == "-d" && i + 1 < argc) {
       // Parse device type argument
       std::string device_type = argv[i + 1];
-      if (device_type == "zlgcan" || device_type == "hcan" || device_type == "pcan") {
+      if (device_type == "zlgcan" || device_type == "hcan" ||
+          device_type == "pcan" || device_type == "socketcan") {
         g_device_type = device_type;
         ++i;  // Skip the next argument (the device type value)
         continue;
       } else {
-        AgilinkLogger::get().errorf(TAG, "[Error]: -d value must be 'zlgcan', 'hcan', or 'pcan', got: %s", device_type.c_str());
+        AgilinkLogger::get().errorf(TAG, "[Error]: -d must be zlgcan, hcan, pcan (Windows), or socketcan (Linux), got: %s", device_type.c_str());
         return 1;
       }
+    } else if (arg == "--can-if") {
+      if (i + 1 == argc || argv[i + 1][0] == '\0' || argv[i + 1][0] == '-') {
+        AgilinkLogger::get().errorf(TAG, "Missing interface name for --can-if");
+        return 1;
+      }
+      g_can_interface = argv[++i];
+      continue;
     } else if (arg == "-i" || arg == "-c") {
       if (i + 1 >= argc) {
         AgilinkLogger::get().errorf(TAG, "Missing value for %s", arg.c_str());
@@ -840,7 +862,8 @@ int main(int argc, char** argv) {
     } else if (arg == "--help" || arg == "-h") {
       std::cout << "Usage: " << argv[0] << " [-f INTERVAL] [-d DEVICE] [-i INDEX] [-c CHANNEL]" << std::endl;
       std::cout << "  -f INTERVAL  Set CAN request interval (0-100ms, 0=no limit, default: 5ms)" << std::endl;
-      std::cout << "  -d DEVICE    Set CAN device type (zlgcan, hcan or pcan, default: zlgcan)" << std::endl;
+      std::cout << "  -d DEVICE    zlgcan | hcan | pcan (Windows) | socketcan (Linux)" << std::endl;
+      std::cout << "  --can-if IF  SocketCAN interface (default: can0)" << std::endl;
       std::cout << std::endl;
       std::cout << "  -i INDEX / -c CHANNEL  CAN adapter/channel index (0-255, default: 0)" << std::endl;
       std::cout << "Examples:" << std::endl;

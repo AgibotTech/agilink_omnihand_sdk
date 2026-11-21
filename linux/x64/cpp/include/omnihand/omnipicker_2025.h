@@ -316,7 +316,8 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
   static std::unique_ptr<OmniPicker2025> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-  // Creates and initializes via PCAN-Basic; initialization failure returns nullptr.
+#ifdef _WIN32
+  // Windows PCAN-Basic; initialization failure returns nullptr.
   static std::unique_ptr<OmniPicker2025> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -327,6 +328,7 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
       HandType hand_type, uint8_t hand_device_id,
       const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
   /**
    * @brief Show device information via USB Fibre protocol (device type, serial number, firmware version, CAN node ID).

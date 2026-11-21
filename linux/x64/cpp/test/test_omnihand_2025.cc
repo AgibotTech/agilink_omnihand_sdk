@@ -244,10 +244,14 @@ class OmniHand2025Test : public ::testing::Test {
               static_cast<uint8_t>(g_channel_id));
           break;
         case Transport::kPcan:
+#ifdef _WIN32
           hand_ = agilink::omnihand::OmniHand2025::createHandByPcan(
               agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
               static_cast<uint8_t>(g_canfd_id),
               static_cast<uint8_t>(g_channel_id));
+#else
+          GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
+#endif
           break;
         case Transport::kSocketCan:
 #if defined(__linux__)
