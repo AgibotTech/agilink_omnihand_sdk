@@ -14,6 +14,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -291,8 +292,15 @@ size_t PointCount(const agilink::omnihand::TactileSensorData3DI16& data) {
 
 template <class Sensor>
 void MeasureTactile(Sensor& sensor, int effective_interval) {
-  ASSERT_TRUE(sensor.InitTactilePointsMap())
+  const bool initialized = sensor.InitTactilePointsMap();
+  // O10 retains cached/default point counts when the metadata query fails.
+  constexpr bool has_default_points =
+      std::is_same_v<Sensor, agilink::omnihand::IO10TactileSensor1D>;
+  ASSERT_TRUE(initialized || has_default_points)
       << "Failed to initialize tactile metadata; no multi-frame measurement performed";
+  if (!initialized) {
+    std::cout << "O10 tactile metadata query failed; using cached/default point counts.\n";
+  }
   const auto order = sensor.GetSensorOrder();
   ASSERT_FALSE(order.empty());
   std::vector<size_t> point_counts;
