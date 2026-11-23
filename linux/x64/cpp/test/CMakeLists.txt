@@ -82,6 +82,18 @@ else()
   set(TEST_OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin/omnihand/test")
 endif()
 
+# Communication latency stress test (two 10-second phases).
+add_executable(test_communication_stress test_communication_stress.cc)
+target_link_libraries(test_communication_stress PRIVATE ${OMNIHAND_TARGET} GTest::gtest)
+foreach(product OMNIHAND_3_LITE OMNIHAND_3_ULTRA_M OMNI_PICKER_3)
+  if(BUILD_${product})
+    target_compile_definitions(test_communication_stress PRIVATE BUILD_${product})
+  endif()
+endforeach()
+set_target_properties(test_communication_stress PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+add_test(NAME CommunicationStressTest COMMAND test_communication_stress)
+
 # OmniHand 2025 (O10) Tests - Combined USB/CANFD (legacy)
 add_executable(test_omnihand_2025 test_omnihand_2025.cc)
 target_link_libraries(
