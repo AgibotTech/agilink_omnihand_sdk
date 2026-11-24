@@ -37,7 +37,8 @@
 
 namespace {
 
-constexpr std::chrono::seconds kPhaseDuration{10};
+constexpr std::chrono::seconds kPhaseDuration{60};
+constexpr std::chrono::milliseconds kSlowRequestThreshold{10};
 
 struct Options {
   std::string product = "o10";
@@ -87,8 +88,12 @@ void PrintUsage(const char* program) {
       << "  --multi-interval MS    SDK request interval for tactile (default: 5)\n"
       << "  -t MS                Receive timeout (default: 200)\n"
       << "  -h, --help           Show this help\n"
-      << "Each phase runs for 10 seconds; an in-flight request finishes normally.\n"
-      << "No per-request output. API timing includes SDK interval waits.\n"
+      << "Each phase runs for " << kPhaseDuration.count()
+      << " seconds; an in-flight request finishes normally.\n"
+      << "No per-request output during measurement. API timing includes SDK interval waits.\n"
+      << "Each phase reports the count/percentage of requests exceeding 10 ms, including the first,\n"
+      << "and whether the first request exceeded 10 ms.\n"
+      << "Slow request details include the 1-based index and duration.\n"
       << "Products/transports without multi-frame tactile support skip that phase.\n";
 }
 
@@ -212,6 +217,11 @@ std::unique_ptr<agilink::omnihand::OmniHand> CreateHand() {
   throw std::invalid_argument("Unsupported or disabled product: " + product);
 }
 
+struct SlowRequest {
+  size_t attempt;
+  double elapsed_ms;
+};
+
 struct TimingStats {
   size_t attempts = 0;
   size_t failures = 0;
@@ -220,11 +230,14 @@ struct TimingStats {
   double min_ms = std::numeric_limits<double>::max();
   double max_ms = 0;
   double total_ms = 0;
+  std::vector<SlowRequest> slow_requests;
 };
 
 template <class Request, class Validate>
 TimingStats Measure(Request request, Validate validate) {
   TimingStats stats;
+  // Reserve before timing, including room for the final in-flight request.
+  stats.slow_requests.reserve(kPhaseDuration / kSlowRequestThreshold + 1);
   agilink::AgilinkLogger::get().set_min_level(agilink::LogLevel::MAX_LEVEL);
   agilink::AgilinkLogger::get().flush();
   const auto phase_start = std::chrono::steady_clock::now();
@@ -243,6 +256,9 @@ TimingStats Measure(Request request, Validate validate) {
     stats.api_total_ms += elapsed_ms;
     stats.min_ms = std::min(stats.min_ms, elapsed_ms);
     stats.max_ms = std::max(stats.max_ms, elapsed_ms);
+    if (end - start > kSlowRequestThreshold) {
+      stats.slow_requests.push_back({stats.attempts, elapsed_ms});
+    }
     if (!reply || !validate(*reply)) {
       ++stats.failures;
     }
@@ -266,6 +282,16 @@ void PrintStats(const char* phase, int requested_interval, int effective_interva
   if (stats.attempts != 0) {
     std::cout << "  api_ms (all attempts): min=" << stats.min_ms
         << ", max=" << stats.max_ms << ", mean=" << stats.api_total_ms / stats.attempts << '\n';
+  }
+  const double slow_percentage = stats.attempts == 0
+      ? 0.0 : 100.0 * stats.slow_requests.size() / stats.attempts;
+  const bool first_request_slow = !stats.slow_requests.empty()
+      && stats.slow_requests.front().attempt == 1;
+  std::cout << "  slow_requests (api_ms > " << kSlowRequestThreshold.count()
+      << "): count=" << stats.slow_requests.size() << ", ratio=" << slow_percentage
+      << "%, first_request_slow=" << (first_request_slow ? "yes" : "no") << '\n';
+  for (const auto& slow : stats.slow_requests) {
+    std::cout << "    request=" << slow.attempt << ", api_ms=" << slow.elapsed_ms << '\n';
   }
   EXPECT_GT(stats.attempts, 0u);
   EXPECT_EQ(stats.failures, 0u);
