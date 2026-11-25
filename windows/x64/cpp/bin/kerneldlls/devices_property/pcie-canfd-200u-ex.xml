@@ -131,6 +131,17 @@
 					</options>
 				</meta>
 			</work_mode>
+            <initenal_resistance flag="0x006B" at_initcan="post">
+				<value>1</value>
+				<meta>
+					<type>options.int32</type>
+					<desc>终端电阻</desc>
+					<options>
+						<option type="int32" value="0" desc="disable"></option>
+						<option type="int32" value="1" desc="enable"></option>
+					</options>
+				</meta>
+			</initenal_resistance>
 			<auto_send flag="0x0034">
 				<value>0</value>
 				<meta>
@@ -383,6 +394,17 @@
 					</options>
 				</meta>
 			</work_mode>
+            <initenal_resistance flag="0x016B" at_initcan="post">
+				<value>1</value>
+				<meta>
+					<type>options.int32</type>
+					<desc>终端电阻</desc>
+					<options>
+						<option type="int32" value="0" desc="disable"></option>
+						<option type="int32" value="1" desc="enable"></option>
+					</options>
+				</meta>
+			</initenal_resistance>
 			<auto_send flag="0x0134">
 				<value>0</value>
 				<meta>

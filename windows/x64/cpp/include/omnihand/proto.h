@@ -292,22 +292,23 @@ struct AGIBOT_EXPORT JointDetailInfo {
 struct AGIBOT_EXPORT H3UMMotorDiagnosticInfo {
   uint16_t motor_real_inside_location{};   // 0~4095
   uint16_t motor_real_outside_location{};  // 0~4095
-  int16_t motor_real_current{};       // mA
+  int16_t motor_real_current{};       // Rated torque per mille; 1000 = 800 mA at 800 mA rating
   uint16_t motor_real_voltage{};      // mV
   int16_t motor_real_speed{};         // 0.1 degree/s
   int16_t motor_real_temperature{};   // 0.1 degree Celsius
   uint32_t motor_real_status{};       // Raw 32-bit status mask
-  int16_t motor_target_current{};     // mA
+  int16_t motor_target_current{};     // Rated torque per mille; actual limit after derating
   int16_t motor_target_speed{};       // 0.1 degree/s
-  int16_t motor_target_location{};    // Raw firmware units
+  int16_t motor_target_location{};    // 0.1 degree
   uint16_t motor_tx_count{};
   uint16_t motor_rx_count{};
   uint16_t broadcast_tx_count{};
   uint16_t broadcast_rx_count{};
   uint8_t motor_mode{};
+  uint8_t motor_en{};                 // Raw firmware enable flag
 };
-static_assert(sizeof(H3UMMotorDiagnosticInfo) == 31,
-              "H3UM motor diagnostic payload must be 31 bytes");
+static_assert(sizeof(H3UMMotorDiagnosticInfo) == 32,
+              "H3UM motor diagnostic payload must be 32 bytes");
 
 /**
  * @brief data structure for 3D tactile sensor data (O12 only)

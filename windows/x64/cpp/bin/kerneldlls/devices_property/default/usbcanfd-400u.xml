@@ -530,6 +530,38 @@
 					</options>
 				</meta>
 			</script_en>
+			<script_status flag="0x0030">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0037">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0038">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0039">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_0>
 		<channel_1 stream="channel_1" case="parent-value=1">
 			<protocol flag="0x0152" at_initcan="pre">
@@ -1006,6 +1038,38 @@
 					</options>
 				</meta>
 			</script_en>
+			<script_status flag="0x0130">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0137">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0138">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0139">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_1>
 		<channel_2 stream="channel_2" case="parent-value=2">
 			<protocol flag="0x0252" at_initcan="pre">
@@ -1482,6 +1546,38 @@
 					</options>
 				</meta>
 			</script_en>
+			<script_status flag="0x0230">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0237">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0238">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0239">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_2>
 		<channel_3 stream="channel_3" case="parent-value=3">
 			<protocol flag="0x0352" at_initcan="pre">
@@ -1886,7 +1982,7 @@
 					<desc>获取设备发送回显状态</desc>
 				</meta>
 			</get_device_tx_echo>
-						<get_upload_message_compress flag="0x0327">
+			<get_upload_message_compress flag="0x0327">
 				<value>0</value>
 				<meta>
 					<visible>false</visible>
@@ -1958,6 +2054,38 @@
 					</options>
 				</meta>
 			</script_en>
+			<script_status flag="0x0330">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0337">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0338">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0339">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_3>
 	</channel>
 </info>
