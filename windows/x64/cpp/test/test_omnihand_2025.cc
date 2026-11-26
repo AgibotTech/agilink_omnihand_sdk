@@ -231,6 +231,7 @@ class OmniHand2025Test : public ::testing::Test {
 
     try {
       switch (g_transport) {
+#ifndef __APPLE__
         case Transport::kZlgcan:
           hand_ = OmniHand2025::createHandByZlgcan(
               HandType::LEFT, kUseProtocolDefaultIds,
@@ -243,8 +244,13 @@ class OmniHand2025Test : public ::testing::Test {
               static_cast<uint8_t>(g_canfd_id),
               static_cast<uint8_t>(g_channel_id));
           break;
+#else
+        case Transport::kZlgcan:
+        case Transport::kHcan:
+          GTEST_SKIP() << "ZLG/HCAN are unavailable on macOS; select -d pcan";
+#endif
         case Transport::kPcan:
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
           hand_ = agilink::omnihand::OmniHand2025::createHandByPcan(
               agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
               static_cast<uint8_t>(g_canfd_id),

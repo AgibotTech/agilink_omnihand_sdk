@@ -54,8 +54,8 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
   static std::unique_ptr<OmniHand2025> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-#ifdef _WIN32
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand2025> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -68,6 +68,7 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -101,6 +102,7 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
   /**
@@ -149,6 +151,7 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type (left/right)
@@ -178,6 +181,7 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
   int GetHandDeviceIdByBroadcast() override;

@@ -56,8 +56,8 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
   static std::unique_ptr<OmniPicker3> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-#ifdef _WIN32
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniPicker3> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -70,6 +70,7 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type; stored and returned by GetHandType() but not used in any OP3 control logic -- any value is accepted
@@ -103,6 +104,7 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
 #ifdef __linux__
@@ -120,6 +122,7 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type; stored and returned by GetHandType() but not used in any OP3 control logic -- any value is accepted
@@ -153,6 +156,7 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
   /**
    * @brief Factory method - RS485 communication (standard serial protocol)

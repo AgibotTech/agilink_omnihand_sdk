@@ -10,9 +10,6 @@
 #ifndef AGILINK_OMNIHAND_3_ULTRA_M_H
 #define AGILINK_OMNIHAND_3_ULTRA_M_H
 
-// Lets clients retain support for SDK releases without motor discovery and OTA.
-#define OMNIHAND_H3UM_MOTOR_OTA_API 6
-
 #include <cstdint>
 #include <functional>
 #include <map>

@@ -45,7 +45,7 @@ class OmniHandPro2025Test : public ::testing::Test {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByPcan(
           agilink::omnihand::HandType::LEFT,
           agilink::omnihand::OmniHandPro2025::kDefaultHandDeviceId,
@@ -64,6 +64,7 @@ class OmniHandPro2025Test : public ::testing::Test {
       GTEST_SKIP() << "SocketCAN requires Linux";
 #endif
     } else if (device_type == "hcan") {
+#ifndef __APPLE__
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByHcan(
           agilink::omnihand::HandType::LEFT,  // hand_type: left hand
           1,                                  // hand_device_id: hand device ID
@@ -71,7 +72,11 @@ class OmniHandPro2025Test : public ::testing::Test {
           g_can_channel
       );
       AgilinkLogger::get().infof(TAG, "Using HCAN device");
+#else
+      GTEST_SKIP() << "HCAN is unavailable on macOS; select -d pcan";
+#endif
     } else {
+#ifndef __APPLE__
       // Default: ZLG CAN
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByZlgcan(
           agilink::omnihand::HandType::LEFT,  // hand_type: left hand
@@ -80,6 +85,9 @@ class OmniHandPro2025Test : public ::testing::Test {
           g_can_channel
       );
       AgilinkLogger::get().infof(TAG, "Using ZLG CAN device");
+#else
+      GTEST_SKIP() << "ZLG is unavailable on macOS; select -d pcan";
+#endif
     }
     if (!hand_ || !hand_->Init()) {
       GTEST_SKIP() << "Device not available";

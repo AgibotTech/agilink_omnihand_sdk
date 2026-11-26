@@ -55,7 +55,7 @@ class OmniHand3UltraMTest : public ::testing::Test {
   void SetUp() override {
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByPcan(
           g_hand_type, g_device_id, g_can_device_index, g_can_channel);
       AgilinkLogger::get().infof(TAG, "Using PCAN device");
@@ -63,10 +63,14 @@ class OmniHand3UltraMTest : public ::testing::Test {
       GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
 #endif
     } else if (device_type == "hcan") {
+#ifndef __APPLE__
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByHcan(
           g_hand_type, g_device_id,
           g_can_device_index, g_can_channel);
       AgilinkLogger::get().infof(TAG, "Using HCAN device");
+#else
+      GTEST_SKIP() << "HCAN is unavailable on macOS; select -d pcan";
+#endif
 #ifdef __linux__
     } else if (device_type == "socketcan") {
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandSocketCan(
@@ -74,10 +78,14 @@ class OmniHand3UltraMTest : public ::testing::Test {
       AgilinkLogger::get().infof(TAG, "Using SocketCAN device (%s)", g_can_interface.c_str());
 #endif
     } else {
+#ifndef __APPLE__
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByZlgcan(
           g_hand_type, g_device_id,
           g_can_device_index, g_can_channel);
       AgilinkLogger::get().infof(TAG, "Using ZLG CAN device");
+#else
+      GTEST_SKIP() << "ZLG is unavailable on macOS; select -d pcan";
+#endif
     }
     if (!hand_ || !hand_->Init()) GTEST_SKIP() << "Device not available";
     AgilinkLogger::get().infof(

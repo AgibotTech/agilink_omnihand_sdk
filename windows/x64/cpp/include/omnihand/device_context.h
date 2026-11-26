@@ -31,7 +31,7 @@ struct CanConnectionInfo {
   enum class UsbCanAdapter {
     ZLG,
     HCAN,
-    PCAN,  // Windows PCAN-Basic; on Linux select socket_can instead.
+    PCAN,  // Windows PCAN-Basic / macOS MacCAN; Linux uses socket_can.
   };
   UsbCanAdapter adapter = UsbCanAdapter::ZLG;
   uint8_t adapter_index = 0;

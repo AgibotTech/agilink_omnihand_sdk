@@ -316,8 +316,8 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
   static std::unique_ptr<OmniPicker2025> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-#ifdef _WIN32
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniPicker2025> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -353,6 +353,7 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
   static std::unique_ptr<OmniPicker2025> createHandByUSB(
       const std::string& usb_serial_number,
       CommunicationLogOptions log_options = {});
+#ifndef __APPLE__
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -386,6 +387,7 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
 #ifdef __linux__
@@ -403,6 +405,7 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type (left/right)
@@ -436,6 +439,7 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
   /**

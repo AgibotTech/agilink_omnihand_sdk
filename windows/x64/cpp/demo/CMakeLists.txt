@@ -69,3 +69,14 @@ endif()
 if(BUILD_OMNIHAND_3_ULTRA_M)
   add_subdirectory(omnihand_3_ultra_m)
 endif()
+
+if(APPLE)
+  foreach(_product omnihand_2025 omnihand_pro_2025 omnihand_3_lite
+                   omnihand_3_ultra_m omnipicker_3 omnipicker_2025)
+    if(TARGET demo_${_product})
+      set_target_properties(demo_${_product} PROPERTIES
+        INSTALL_RPATH "@loader_path/../../../lib")
+      install(TARGETS demo_${_product} RUNTIME DESTINATION bin/omnihand/demo)
+    endif()
+  endforeach()
+endif()

@@ -55,8 +55,8 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
   static std::unique_ptr<OmniHand3Lite> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-#ifdef _WIN32
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3Lite> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -68,7 +68,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
 
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3Lite> createHandMByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -81,6 +81,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -128,6 +129,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
 #ifdef __linux__
@@ -151,6 +153,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type (left/right)
@@ -198,6 +201,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
   /**

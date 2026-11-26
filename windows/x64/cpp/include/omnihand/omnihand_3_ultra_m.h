@@ -10,9 +10,6 @@
 #ifndef AGILINK_OMNIHAND_3_ULTRA_M_H
 #define AGILINK_OMNIHAND_3_ULTRA_M_H
 
-// Lets clients retain support for SDK releases without motor discovery and OTA.
-#define OMNIHAND_H3UM_MOTOR_OTA_API 7
-
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -217,8 +214,8 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   static std::unique_ptr<OmniHand3UltraM> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-#ifdef _WIN32
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3UltraM> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -231,6 +228,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -262,6 +260,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
 #ifdef __linux__
@@ -279,13 +278,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       const std::string& can_interface = "can0",
       CommunicationLogOptions log_options = {});
 
-  static std::unique_ptr<OmniHand3UltraM> createHandT1P5SocketCan(
-      HandType hand_type,
-      uint8_t hand_device_id,
-      const std::string& can_interface = "can0",
-      CommunicationLogOptions log_options = {});
 #endif
 
+#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -296,13 +291,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @return A hand instance, or nullptr if connection or revision detection fails.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByHcan(
-      HandType hand_type,
-      uint8_t hand_device_id,
-      uint8_t canfd_device_id,
-      uint8_t canfd_channel_id = 0,
-      CommunicationLogOptions log_options = {});
-
-  static std::unique_ptr<OmniHand3UltraM> createHandT1P5ByHcan(
       HandType hand_type,
       uint8_t hand_device_id,
       uint8_t canfd_device_id,
@@ -325,12 +313,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
 
-  static std::unique_ptr<OmniHand3UltraM> createHandT1P5ByHcan(
-      HandType hand_type,
-      uint8_t hand_device_id,
-      const std::string& hcan_serial_number,
-      uint8_t canfd_channel_id = 0,
-      CommunicationLogOptions log_options = {});
+#endif
 
   virtual uint8_t GetDefaultNonPrivateHandDeviceId() const = 0;
 

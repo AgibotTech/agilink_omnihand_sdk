@@ -141,6 +141,7 @@ std::unique_ptr<oh::OmniPicker3> CreateHandForTransport() {
   const uint8_t device_id = static_cast<uint8_t>(g_device_id);
 
   switch (g_transport) {
+#ifndef __APPLE__
     case CanfdTransport::kZlgcan:
       return OmniPicker3::createHandByZlgcan(kFactoryHandType, device_id,
                                              static_cast<uint8_t>(g_canfd_id),
@@ -149,8 +150,14 @@ std::unique_ptr<oh::OmniPicker3> CreateHandForTransport() {
       return OmniPicker3::createHandByHcan(kFactoryHandType, device_id,
                                            static_cast<uint8_t>(g_canfd_id),
                                            static_cast<uint8_t>(g_channel_id));
+#else
+    case CanfdTransport::kZlgcan:
+    case CanfdTransport::kHcan:
+      AgilinkLogger::get().errorf(TAG, "ZLG/HCAN are unavailable on macOS; select -d pcan");
+      return nullptr;
+#endif
     case CanfdTransport::kPcan:
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       return agilink::omnihand::OmniPicker3::createHandByPcan(
           kFactoryHandType, device_id, static_cast<uint8_t>(g_canfd_id),
           static_cast<uint8_t>(g_channel_id));
