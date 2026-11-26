@@ -199,6 +199,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   static constexpr uint16_t kDefaultTactileSocPort = 19009;
 
   static constexpr uint8_t GetDefaultHandDeviceId(h3um::H3UMRevision revision) {
+    if (revision == h3um::H3UMRevision::UNKNOWN) {
+      return kBroadcastHandDeviceId;
+    }
     return revision == h3um::H3UMRevision::T1P5
         ? kT1P5DefaultHandDeviceId
         : kT1P3DefaultHandDeviceId;
@@ -209,6 +212,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   // ============ Factory Methods ============
   // Address discovery assumes one hand on the selected CAN channel.
   // Without a broadcast reply, discovery tries kT1P3DefaultHandDeviceId.
+  // No application reply keeps an initialized transport with UNKNOWN revision.
   // Creates this product from one context; retains its identity and callback.
   // Invalid configuration/reuse throws; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3UltraM> CreateHand(
@@ -236,7 +240,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param canfd_device_id CANFD device ID
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByZlgcan(
       HandType hand_type,
@@ -252,7 +256,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param usbcanfd_serial_number USB CANFD serial number
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByZlgcan(
       HandType hand_type,
@@ -270,7 +274,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_type Hand type (left/right)
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param can_interface CAN interface name (e.g. "can0")
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandSocketCan(
       HandType hand_type,
@@ -288,7 +292,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param canfd_device_id CANFD device ID
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByHcan(
       HandType hand_type,
@@ -304,7 +308,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param hcan_serial_number HCAN serial number
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByHcan(
       HandType hand_type,
@@ -327,6 +331,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   *       binding; ROS2 node code should call this instead of hard-coding the list.
   */
   std::vector<std::string> GetJointNames() const override {
+    if (revision_ == h3um::H3UMRevision::UNKNOWN) {
+      return {};
+    }
     return revision_ == h3um::H3UMRevision::T1P5
         ? h3um::OmniHand3UltraMSolver::kT1P5JointNames
         : h3um::OmniHand3UltraMSolver::kT1P3JointNames;
