@@ -297,10 +297,10 @@ re-enumeration. Validate communication, detachment and OTA on the Android target
 | O12 | `OMNIHAND_PRO_2025` |
 | H3L | `OMNIHAND_3_LITE` |
 | H3UM | `OMNIHAND_3_ULTRA_M` |
-| OP3 | `OMNI_PICKER_3` |
-| OP1 | `OMNI_PICKER_2025` |
+| OP3 | `OMNIPICKER_3` |
+| OP1 | `OMNIPICKER_2025` |
 
-Names and numeric values match C++ `ProductType`. H3L defaults to S. For M,
+Numeric values match C++ `ProductType`. H3L defaults to S. For M,
 replace the product parameter of `openHcan` with `OmniHand.H3LModel.H3L_M`;
 use `OmniHand.H3LModel.H3L_S` to select S explicitly.
 

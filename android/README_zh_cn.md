@@ -273,10 +273,10 @@ USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验�
 | O12 | `OMNIHAND_PRO_2025` |
 | H3L | `OMNIHAND_3_LITE` |
 | H3UM | `OMNIHAND_3_ULTRA_M` |
-| OP3 | `OMNI_PICKER_3` |
-| OP1 | `OMNI_PICKER_2025` |
+| OP3 | `OMNIPICKER_3` |
+| OP1 | `OMNIPICKER_2025` |
 
-枚举名称和数值与 C++ `ProductType` 一致。H3L 默认选择 S 型号；选择 M 时，
+枚举数值与 C++ `ProductType` 一致。H3L 默认选择 S 型号；选择 M 时，
 将 `openHcan` 的产品参数替换为 `OmniHand.H3LModel.H3L_M`，
 显式选择 S 使用 `OmniHand.H3LModel.H3L_S`。
 

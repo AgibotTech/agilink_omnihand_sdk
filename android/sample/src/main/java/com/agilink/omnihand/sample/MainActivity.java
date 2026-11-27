@@ -101,7 +101,7 @@ public final class MainActivity extends Activity {
                   if (hand == null) {
                     throw new IllegalStateException("Connect first");
                   }
-                  if (connectedProduct == OmniHand.Product.OMNI_PICKER_2025) {
+                  if (connectedProduct == OmniHand.Product.OMNIPICKER_2025) {
                     show(hand.getOp1DeviceInfoText());
                   } else {
                     show(Arrays.toString(hand.getAllJointMotorPositions()));
@@ -198,7 +198,10 @@ public final class MainActivity extends Activity {
     }
     devices.setAdapter(
         new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, labels));
-    status.setText("Found " + labels.length + " port(s)");
+    status.setText(
+        labels.length == 0
+            ? "No adapter found. Check USB Host/OTG and cable, then scan again."
+            : "Found " + labels.length + " port(s)");
   }
 
   private OmniHand.HcanAdapter selectedAdapter() {
