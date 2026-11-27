@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,6 +16,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import com.agilink.omnihand.OmniHand;
@@ -27,7 +29,12 @@ public final class MainActivity extends Activity {
   private static final String USB_PERMISSION = "com.agilink.omnihand.sample.USB_PERMISSION";
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
   private OmniHand hand; // Owned exclusively by worker.
+  private OmniHand.Product connectedProduct;
   private OmniHand.HcanAdapter[] adapters = new OmniHand.HcanAdapter[0];
+  private OmniHand.SerialAdapter[] serialAdapters = new OmniHand.SerialAdapter[0];
+  private Spinner transports;
+  private Spinner hands;
+  private int scanGeneration;
   private Spinner products;
   private Spinner h3lModels;
   private Spinner devices;
@@ -65,28 +72,48 @@ public final class MainActivity extends Activity {
             h3lModels.setVisibility(View.GONE);
           }
         });
+    transports = new Spinner(this);
+    transports.setAdapter(
+        new ArrayAdapter<>(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            new String[] {"HCAN", "RS485 (USB adapter)", "USB serial (O10)"}));
+    layout.addView(transports);
+    hands = new Spinner(this);
+    hands.setAdapter(
+        new ArrayAdapter<>(
+            this, android.R.layout.simple_spinner_dropdown_item, OmniHand.Hand.values()));
+    hands.setSelection(1);
+    layout.addView(hands);
     devices = new Spinner(this);
     layout.addView(devices);
     channel = numberField(layout, "Channel (0-based)", "0");
     deviceId = numberField(layout, "Hand device ID (0 = default/discovery)", "0");
-    addButton(layout, "Scan HCAN", this::scan);
+    addButton(layout, "Scan devices", this::scan);
     addButton(layout, "Grant USB permission", this::requestPermission);
-    addButton(layout, "Connect right hand", this::connect);
+    addButton(layout, "Connect", this::connect);
     addButton(
         layout,
-        "Read all motor positions",
+        "Read positions / OP1 info",
         () ->
             run(
                 () -> {
                   if (hand == null) {
                     throw new IllegalStateException("Connect first");
                   }
-                  show(Arrays.toString(hand.getAllJointMotorPositions()));
+                  if (connectedProduct == OmniHand.Product.OMNI_PICKER_2025) {
+                    show(hand.getOp1DeviceInfoText());
+                  } else {
+                    show(Arrays.toString(hand.getAllJointMotorPositions()));
+                  }
                 }));
     addButton(layout, "Disconnect", () -> run(this::disconnect));
     status = new TextView(this);
     layout.addView(status);
-    setContentView(layout);
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(layout);
+    setContentView(scroll);
+    configureTransportSelection();
     IntentFilter filter = new IntentFilter(USB_PERMISSION);
     filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
     if (Build.VERSION.SDK_INT >= 33) {
@@ -94,7 +121,6 @@ public final class MainActivity extends Activity {
     } else {
       registerReceiver(receiver, filter);
     }
-    scan();
   }
 
   private EditText numberField(LinearLayout layout, String hint, String value) {
@@ -106,6 +132,24 @@ public final class MainActivity extends Activity {
     return field;
   }
 
+  private void configureTransportSelection() {
+    transports.setOnItemSelectedListener(
+        new AdapterView.OnItemSelectedListener() {
+          @Override
+          public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+            ++scanGeneration;
+            adapters = new OmniHand.HcanAdapter[0];
+            serialAdapters = new OmniHand.SerialAdapter[0];
+            devices.setAdapter(null);
+            channel.setVisibility(position == 0 ? View.VISIBLE : View.GONE);
+            show("Select transport, then scan devices");
+          }
+
+          @Override
+          public void onNothingSelected(AdapterView<?> parent) {}
+        });
+  }
+
   private void addButton(LinearLayout layout, String text, Runnable action) {
     Button button = new Button(this);
     button.setText(text);
@@ -114,28 +158,47 @@ public final class MainActivity extends Activity {
   }
 
   private void scan() {
+    int transport = transports.getSelectedItemPosition();
+    int generation = ++scanGeneration;
     run(
         () -> {
           if (hand != null) {
             throw new IllegalStateException("Disconnect before rescanning");
           }
-          OmniHand.HcanAdapter[] found = OmniHand.scanHcan(getApplicationContext());
-          runOnUiThread(
-              () -> {
-                if (isDestroyed()) {
-                  return;
-                }
-                adapters = found;
-                String[] labels = new String[found.length];
-                for (int i = 0; i < found.length; ++i) {
-                  labels[i] = "HCAN " + found[i].index + " " + found[i].usbDevice.getDeviceName();
-                }
-                devices.setAdapter(
-                    new ArrayAdapter<>(
-                        this, android.R.layout.simple_spinner_dropdown_item, labels));
-                status.setText("Found " + found.length + " adapter(s)");
-              });
+          OmniHand.HcanAdapter[] found =
+              transport == 0
+                  ? OmniHand.scanHcan(getApplicationContext())
+                  : new OmniHand.HcanAdapter[0];
+          OmniHand.SerialAdapter[] serial =
+              transport == 0
+                  ? new OmniHand.SerialAdapter[0]
+                  : OmniHand.scanSerial(getApplicationContext());
+          runOnUiThread(() -> publishScanResult(generation, found, serial));
         });
+  }
+
+  private void publishScanResult(
+      int generation, OmniHand.HcanAdapter[] found, OmniHand.SerialAdapter[] serial) {
+    if (isDestroyed() || generation != scanGeneration) {
+      return;
+    }
+    adapters = found;
+    serialAdapters = serial;
+    String[] labels = new String[found.length + serial.length];
+    for (int i = 0; i < found.length; ++i) {
+      labels[i] = "HCAN " + found[i].index + " " + found[i].usbDevice.getDeviceName();
+    }
+    for (int i = 0; i < serial.length; ++i) {
+      labels[i] =
+          serial[i].driverName
+              + " "
+              + serial[i].usbDevice.getDeviceName()
+              + " port "
+              + serial[i].portIndex;
+    }
+    devices.setAdapter(
+        new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, labels));
+    status.setText("Found " + labels.length + " port(s)");
   }
 
   private OmniHand.HcanAdapter selectedAdapter() {
@@ -143,9 +206,23 @@ public final class MainActivity extends Activity {
     return index >= 0 && index < adapters.length ? adapters[index] : null;
   }
 
+  private OmniHand.SerialAdapter selectedSerialAdapter() {
+    int index = devices.getSelectedItemPosition();
+    return index >= 0 && index < serialAdapters.length ? serialAdapters[index] : null;
+  }
+
+  private UsbDevice selectedUsbDevice() {
+    if (transports.getSelectedItemPosition() == 0) {
+      OmniHand.HcanAdapter adapter = selectedAdapter();
+      return adapter == null ? null : adapter.usbDevice;
+    }
+    OmniHand.SerialAdapter adapter = selectedSerialAdapter();
+    return adapter == null ? null : adapter.usbDevice;
+  }
+
   private void requestPermission() {
-    OmniHand.HcanAdapter adapter = selectedAdapter();
-    if (adapter == null) {
+    UsbDevice device = selectedUsbDevice();
+    if (device == null) {
       show("Scan and select an adapter first");
       return;
     }
@@ -154,44 +231,33 @@ public final class MainActivity extends Activity {
     PendingIntent pending =
         PendingIntent.getBroadcast(
             this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    usb.requestPermission(adapter.usbDevice, pending);
+    usb.requestPermission(device, pending);
   }
 
   private void connect() {
+    int transport = transports.getSelectedItemPosition();
     OmniHand.HcanAdapter adapter = selectedAdapter();
-    if (adapter == null) {
+    OmniHand.SerialAdapter serial = selectedSerialAdapter();
+    if ((transport == 0 && adapter == null) || (transport != 0 && serial == null)) {
       show("Scan and select an adapter first");
       return;
     }
     try {
-      int selectedChannel = Integer.parseInt(channel.getText().toString());
+      int selectedChannel = transport == 0 ? Integer.parseInt(channel.getText().toString()) : 0;
       int selectedId = Integer.parseInt(deviceId.getText().toString());
       OmniHand.Product product = (OmniHand.Product) products.getSelectedItem();
       OmniHand.H3LModel model = (OmniHand.H3LModel) h3lModels.getSelectedItem();
+      OmniHand.Hand selectedHand = (OmniHand.Hand) hands.getSelectedItem();
       run(
           () -> {
             if (hand != null) {
               throw new IllegalStateException("Already connected");
             }
-            if (product == OmniHand.Product.OMNIHAND_3_LITE) {
-              hand =
-                  OmniHand.openHcan(
-                      getApplicationContext(),
-                      model,
-                      OmniHand.Hand.RIGHT,
-                      selectedId,
-                      adapter.index,
-                      selectedChannel);
-            } else {
-              hand =
-                  OmniHand.openHcan(
-                      getApplicationContext(),
-                      product,
-                      OmniHand.Hand.RIGHT,
-                      selectedId,
-                      adapter.index,
-                      selectedChannel);
-            }
+            hand =
+                transport == 0
+                    ? openHcan(product, model, selectedHand, selectedId, adapter, selectedChannel)
+                    : openSerial(product, model, selectedHand, selectedId, serial, transport);
+            connectedProduct = product;
             show("Connected; no motion command sent");
           });
     } catch (NumberFormatException error) {
@@ -199,13 +265,44 @@ public final class MainActivity extends Activity {
     }
   }
 
+  private OmniHand openHcan(
+      OmniHand.Product product,
+      OmniHand.H3LModel model,
+      OmniHand.Hand selectedHand,
+      int id,
+      OmniHand.HcanAdapter adapter,
+      int selectedChannel) {
+    if (product == OmniHand.Product.OMNIHAND_3_LITE) {
+      return OmniHand.openHcan(
+          getApplicationContext(), model, selectedHand, id, adapter.index, selectedChannel);
+    }
+    return OmniHand.openHcan(
+        getApplicationContext(), product, selectedHand, id, adapter.index, selectedChannel);
+  }
+
+  private OmniHand openSerial(
+      OmniHand.Product product,
+      OmniHand.H3LModel model,
+      OmniHand.Hand selectedHand,
+      int id,
+      OmniHand.SerialAdapter adapter,
+      int transport) {
+    OmniHand.SerialMode mode = transport == 1 ? OmniHand.SerialMode.RS485 : OmniHand.SerialMode.USB;
+    if (product == OmniHand.Product.OMNIHAND_3_LITE && mode == OmniHand.SerialMode.RS485) {
+      return OmniHand.openSerial(getApplicationContext(), model, selectedHand, id, adapter);
+    }
+    return OmniHand.openSerial(getApplicationContext(), product, selectedHand, id, adapter, mode);
+  }
+
   private final BroadcastReceiver receiver =
       new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
           if (USB_PERMISSION.equals(intent.getAction())) {
+            UsbDevice device = selectedUsbDevice();
+            UsbManager usb = (UsbManager) getSystemService(USB_SERVICE);
             show(
-                intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
+                device != null && usb.hasPermission(device)
                     ? "USB permission granted; connect when ready"
                     : "USB permission denied");
           } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(intent.getAction())) {
@@ -220,6 +317,7 @@ public final class MainActivity extends Activity {
       hand.close();
     }
     hand = null;
+    connectedProduct = null;
     show("Disconnected");
   }
 

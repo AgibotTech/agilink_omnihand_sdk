@@ -2,9 +2,19 @@
 
 [English](README.md)
 
-本目录是 Android 发布包。Java 入口为 `com.agilink.omnihand.OmniHand`，底层通过
-HCAN 的 Android USB 库调用 C++ 产品协议。当前支持 O10、O12、H3L S/M、H3UM、
-OP3、OP1，通信方式为 HCAN。
+本目录是 Android 发布包。Java 入口为 `com.agilink.omnihand.OmniHand`，复用 C++
+产品协议，支持 HCAN、USB 串口和 USB 转 RS485。HCAN 支持 O10、O12、H3L S/M、
+H3UM、OP3、OP1；串口支持范围见下表。
+
+| 产品 | 串口模式 | 波特率 |
+| --- | --- | --- |
+| O10 | `SerialMode.USB` 或 `SerialMode.RS485` | 460800 |
+| H3L S/M、OP3 | `SerialMode.RS485` | 460800 |
+| OP1 | `SerialMode.RS485` | 115200 |
+| O12、H3UM | 当前未提供串口入口，使用 HCAN | — |
+
+串口统一使用 8 数据位、无校验、1 停止位。`USB` / `RS485` 选择产品线协议，
+两者在 Android 上都通过 USB Host 访问；不直接打开 `/dev/tty*`，不需要 root。
 
 ## 发布包内容
 
@@ -19,10 +29,13 @@ OP3、OP1，通信方式为 HCAN。
 本包实际包含的 ABI：**arm64-v8a**。默认 `arm64-v8a` 用于 ARM64 Android 设备；
 模拟器或其它架构需要使用包含对应 ABI 的发布包。
 
-## HCAN 是否需要另外提供
+## 通信依赖是否需要另外提供
 
 - **HCAN 厂商的 Java/Kotlin 类已全部包含在 AAR 中**，不要再添加
   `libcanbus-release.aar`，否则会产生重复类。
+- **USB 串口驱动也已包含**，使用 `usb-serial-for-android` 3.9.0，支持其默认
+  探测表中的 CDC ACM、FTDI、CP210x、CH34x、PL2303 等设备，无需另外添加该库。
+  MIT 许可证随 AAR 保存在 `assets/licenses/usb-serial-for-android.txt`。
 - AAR 已包含 `libomnihand_android.so`、`libomnihand.so`、`libagilink_logger.so`
   和 `libc++_shared.so`，无需自行复制这些原生库。
 - **Kotlin 运行库是外部依赖**：直接添加 AAR 时，需要声明
@@ -30,21 +43,22 @@ OP3、OP1，通信方式为 HCAN。
   应用代码可以全部用 Java，无需 Kotlin 编译插件。
 - 示例 APK 已包含运行所需的 SDK、HCAN 类和 Kotlin 运行库，可以直接安装。
 
-HCAN Android 库通过系统 USB Host 接口访问适配器。Android 设备需要支持
+通信后端通过系统 USB Host 接口访问设备。Android 设备需要支持
 USB Host / OTG，并为应用授予该 USB 设备的访问权限。
+USB 转 RS485 适配器须支持自动收发方向切换；本 SDK 不通过 RTS 手动切换方向。
 
 ## 先运行示例 APK
 
 1. 在 Android 8.0 / API 26 及以上的设备上安装 `omnihand-sample.apk`。
-2. 用 USB / OTG 连接 HCAN，将 CAN 通道接到已供电的灵巧手。
-3. 打开应用，点击 **Scan HCAN**，选择产品和扫描到的适配器。
-4. H3L 选择 S/M 型号；填写通道和设备 ID。通道从 `0` 开始，设备 ID 为 `0` 时
+2. 用 USB / OTG 连接 HCAN 或 USB 串口适配器，并接到已供电的灵巧手。
+3. 选择产品、左右手及通信方式，点击 **Scan devices**，选择扫描到的端口。
+4. H3L 选择 S/M 型号；填写 HCAN 通道和设备 ID。通道从 `0` 开始，设备 ID 为 `0` 时
    沿用 C++ SDK 的默认值或探测行为。
 5. 点击 **Grant USB permission**，确认系统授权弹窗。
-6. 点击 **Connect right hand**，再点击 **Read all motor positions**。
+6. 点击 **Connect**，再点击读取按钮（OP1 读取设备信息，其余产品读取电机位置）。
 7. 结束时点击 **Disconnect**。
 
-示例连接右手，执行扫描、授权、读取和断开，不会自动发送运动指令。
+示例默认选择右手，执行扫描、授权、读取和断开，不会自动发送运动指令。
 
 ## 构建完整示例工程
 
@@ -211,6 +225,46 @@ private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
 连接、查询、控制、OTA 和关闭均为同步调用。同一实例会串行执行调用，`close()`
 会等待当前调用及接收线程结束。销毁连接后，再关闭应用的工作线程。
 
+## USB 串口／RS485 接入
+
+先在工作线程调用 `OmniHand.scanSerial(context)`，选择返回的 `SerialAdapter`。
+与 HCAN 相同，对 `adapter.usbDevice` 请求 USB 权限，授权成功后在工作线程打开：
+
+```java
+try (OmniHand hand =
+    OmniHand.openSerial(
+        getApplicationContext(),
+        OmniHand.Product.OMNIHAND_2025,
+        OmniHand.Hand.RIGHT,
+        0,
+        adapter,
+        OmniHand.SerialMode.RS485)) {
+  short[] positions = hand.getAllJointMotorPositions();
+  Log.i("OmniHand", "Motor positions: " + Arrays.toString(positions));
+}
+```
+
+以上代码放在工作线程，并处理连接或通信异常；完整流程见随包的示例 Activity。
+O10 直连 USB 时将模式改为 `SerialMode.USB`。H3L M 使用型号重载：
+
+```java
+OmniHand hand = OmniHand.openSerial(
+    context, OmniHand.H3LModel.H3L_M, OmniHand.Hand.RIGHT, 0, adapter);
+```
+
+端口号来自扫描结果，同一设备有多个串口时使用 `portIndex` 区分；同一端口不能
+重复打开。切换 HCAN／串口前先关闭连接，USB 拔出后关闭、重新扫描并重新授权。
+扫描与打开失败不应通过自动切换产品或协议来重试。
+
+连接后沿用现有同步查询、控制、请求间隔和超时接口。OP1 使用 `controlOp1(...)`
+控制，查询信息使用 `getOp1DeviceInfoText()`。接收不增加 Java 工作线程；O10、
+H3L、OP3 复用 C++ 接收线程，以有界 USB 阻塞读取等待数据，OP1 在调用线程收发。
+
+O10、H3L、OP3 的串口 OTA 复用对应 C++ 实现，调用同一 `updateFirmware(...)`；
+OP1 RS485 没有 OTA 实现。设备若在 OTA 中重新枚举 USB，Android 可能需要重新授权，
+原连接不能保证自动恢复。USB 转 RS485 适配器自身不重新枚举时，不存在这类手端
+USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验证。
+
 ## 产品与常用接口
 
 | 产品 | `OmniHand.Product` |
@@ -236,7 +290,7 @@ private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
 | O12 触觉 | `getO12TactileSensorData(OmniHand.Finger)` |
 | OP1 控制 | `controlOp1(position, velocity, force, acceleration, deceleration)` |
 | 通信参数 | `setRequestInterval(ms)`、`setFrameRecvTimeout(ms)`、`setFrameSendTimeout(ms)` |
-| 整机 CAN OTA | `updateFirmware(path, listener)` |
+| 整机 OTA（依产品与通信方式） | `updateFirmware(path, listener)` |
 
 方法的单位、回复值、失败值和支持范围沿用对应的 C++ 产品接口。单轴参数及全轴
 数组须按该产品的电机顺序传入；触觉调用先初始化点数映射。请按目标产品和固件
@@ -247,7 +301,7 @@ private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
 可在 IDE 中作为 AAR 的 Sources 关联。内部校准、透传、H3UM 电机诊断、节点扫描、
 电机固件升级和电机速度／加速度／减速度维护接口不在 Android 公开接口中。
 
-## CAN OTA
+## OTA
 
 在工作线程对现有连接调用 `hand.updateFirmware(path, listener)`，返回最终
 `OtaErrorCode` 数值，`0` 表示成功。固件路径必须是应用可读的本地文件；通过系统
@@ -263,8 +317,10 @@ private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
 | --- | --- |
 | 找不到 `kotlin.*` 类 | 直接 AAR 接入需声明 `kotlin-stdlib:2.3.20` |
 | 出现重复 HCAN 类 | 移除另外引入的 `libcanbus-release.aar` 或其 JAR |
+| 出现重复 USB 串口类 | 移除额外添加的 `usb-serial-for-android` 依赖 |
 | `UnsatisfiedLinkError` | 确认发布包 ABI 与手机／模拟器一致，未排除上述原生库 |
 | 扫描不到 HCAN | 检查 USB Host / OTG、线缆、供电和适配器连接 |
+| 扫描不到 USB 串口 | 检查 OTG、线缆及芯片是否在驱动默认探测表中 |
 | 无 USB 权限 | 请求权限并收到成功广播后再连接；重新插入后重新确认权限 |
 | UI 线程异常或页面卡住 | 将同步设备操作提交到工作线程 |
 | 连接后请求超时 | 核对产品、左右手、设备 ID、通道、CAN 接线及设备供电 |

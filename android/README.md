@@ -2,9 +2,20 @@
 
 [中文说明](README_zh_cn.md)
 
-This Android distribution exposes `com.agilink.omnihand.OmniHand`. It reuses the
-C++ product protocols through the vendor HCAN Android USB library. Supported
-products are O10, O12, H3L S/M, H3UM, OP3 and OP1. The current transport is HCAN.
+This Android distribution exposes `com.agilink.omnihand.OmniHand` and reuses the
+C++ product protocols over HCAN, USB serial and USB-to-RS485. HCAN supports O10,
+O12, H3L S/M, H3UM, OP3 and OP1. Serial availability is listed below.
+
+| Product | Serial mode | Baud rate |
+| --- | --- | --- |
+| O10 | `SerialMode.USB` or `SerialMode.RS485` | 460800 |
+| H3L S/M, OP3 | `SerialMode.RS485` | 460800 |
+| OP1 | `SerialMode.RS485` | 115200 |
+| O12, H3UM | No serial factory; use HCAN | — |
+
+Serial uses 8 data bits, no parity and 1 stop bit. USB/RS485 selects the product
+wire protocol; both access devices through Android USB Host. No `/dev/tty*`
+access or root permission is required.
 
 ## Package contents
 
@@ -20,10 +31,14 @@ ABIs included in this package: **arm64-v8a**. The default `arm64-v8a` targets AR
 Android devices. Emulators and other architectures need a package containing
 the matching ABI.
 
-## What is included for HCAN
+## Included communication dependencies
 
 - **All vendor HCAN Java/Kotlin classes are embedded in the AAR.** Do not add
   `libcanbus-release.aar` separately: it would duplicate these classes.
+- **USB serial drivers are embedded too**, using `usb-serial-for-android` 3.9.0.
+  Its default probe table supports CDC ACM, FTDI, CP210x, CH34x, PL2303 and other
+  supported devices. Do not add a second copy of that library. Its MIT license
+  is included at `assets/licenses/usb-serial-for-android.txt` in the AAR.
 - The AAR includes `libomnihand_android.so`, `libomnihand.so`,
   `libagilink_logger.so` and `libc++_shared.so`. No manual native library copy is
   required.
@@ -33,21 +48,23 @@ the matching ABI.
   plugin is required.
 - The sample APK already contains the SDK, HCAN classes and runtime dependencies.
 
-HCAN access uses Android USB Host APIs. The Android device must support USB Host
+Device access uses Android USB Host APIs. The Android device must support USB Host
 / OTG, and the application needs permission to access the selected USB device.
+USB-to-RS485 adapters must switch transmit/receive direction automatically;
+the SDK does not drive RTS for manual direction control.
 
 ## Try the sample APK
 
 1. Install `omnihand-sample.apk` on Android 8.0 / API 26 or later.
-2. Connect HCAN over USB / OTG and connect its CAN channel to the powered hand.
-3. Open the sample, click **Scan HCAN**, and select the product and adapter.
-4. Select S/M for H3L. Enter the channel and hand device ID. Channels are
+2. Connect HCAN or a USB serial adapter over USB / OTG to the powered hand.
+3. Select the product, hand side and transport, click **Scan devices**, then select a port.
+4. Select S/M for H3L. Enter the HCAN channel and hand device ID. Channels are
    zero-based; device ID `0` uses the C++ product default/discovery behavior.
 5. Click **Grant USB permission** and accept the Android permission dialog.
-6. Click **Connect right hand**, then **Read all motor positions**.
+6. Click **Connect**, then read positions (or device information for OP1).
 7. Click **Disconnect** when finished.
 
-The sample connects a right hand and demonstrates scanning, authorization,
+The sample defaults to the right hand and demonstrates scanning, authorization,
 reading and disconnecting. It sends no motion commands automatically.
 
 ## Build the complete sample project
@@ -227,6 +244,51 @@ Connection, queries, control, OTA and closing are synchronous; keep them off the
 UI thread. Calls are serialized per instance. `close()` waits for the active
 call and receive thread to finish. Shut down your worker after closing the hand.
 
+## USB serial / RS485 integration
+
+On a worker, call `OmniHand.scanSerial(context)` and select a `SerialAdapter`.
+As with HCAN, request USB permission for `adapter.usbDevice` before opening on
+the worker:
+
+```java
+try (OmniHand hand =
+    OmniHand.openSerial(
+        getApplicationContext(),
+        OmniHand.Product.OMNIHAND_2025,
+        OmniHand.Hand.RIGHT,
+        0,
+        adapter,
+        OmniHand.SerialMode.RS485)) {
+  short[] positions = hand.getAllJointMotorPositions();
+  Log.i("OmniHand", "Motor positions: " + Arrays.toString(positions));
+}
+```
+
+Handle connection and communication exceptions on the worker; the packaged
+sample Activity contains the complete flow. For O10 direct USB, select
+`SerialMode.USB`. To select H3L M, use the model overload:
+
+```java
+OmniHand hand = OmniHand.openSerial(
+    context, OmniHand.H3LModel.H3L_M, OmniHand.Hand.RIGHT, 0, adapter);
+```
+
+Use the scanned port; `portIndex` distinguishes multiple ports on one device.
+A port cannot be opened twice. Close before switching transports. After USB
+detachment, close, rescan and request permission again. Do not automatically
+switch products or protocols to retry a failed open.
+
+Reuse the synchronous queries, control, interval and timeout methods. OP1 uses
+`controlOp1(...)` for control and `getOp1DeviceInfoText()` for information.
+There is no Java receive worker: O10, H3L and OP3 reuse the native receive thread
+with bounded blocking USB reads; OP1 performs I/O on the caller's worker.
+
+O10, H3L and OP3 reuse their C++ serial OTA through `updateFirmware(...)`.
+OP1 RS485 has no OTA implementation. USB re-enumeration during an upgrade may
+require renewed Android USB permission, so automatic reconnection is not
+guaranteed. A USB-to-RS485 adapter remaining attached avoids hand-side USB
+re-enumeration. Validate communication, detachment and OTA on the Android target.
+
 ## Products and common operations
 
 | Product | `OmniHand.Product` |
@@ -252,7 +314,7 @@ use `OmniHand.H3LModel.H3L_S` to select S explicitly.
 | O12 tactile data | `getO12TactileSensorData(OmniHand.Finger)` |
 | OP1 control | `controlOp1(position, velocity, force, acceleration, deceleration)` |
 | Communication settings | `setRequestInterval(ms)`, `setFrameRecvTimeout(ms)`, `setFrameSendTimeout(ms)` |
-| Hand CAN OTA | `updateFirmware(path, listener)` |
+| Hand OTA (product/transport dependent) | `updateFirmware(path, listener)` |
 
 Units, replies, failure values and feature availability follow the corresponding
 C++ product API. Supply motor indices and arrays in the product's motor order;
@@ -265,7 +327,7 @@ which can be attached as Sources in an IDE. Internal calibration, pass-through,
 H3UM motor diagnostics, node scanning, motor OTA and configured motor
 speed/acceleration/deceleration maintenance are excluded from the public API.
 
-## CAN OTA
+## OTA
 
 On the communication worker, call `hand.updateFirmware(path, listener)` on the
 existing connection. It returns the final `OtaErrorCode` value; `0` means success.
@@ -283,8 +345,10 @@ the product and firmware.
 | --- | --- |
 | Missing `kotlin.*` class | Direct AAR integration needs `kotlin-stdlib:2.3.20` |
 | Duplicate HCAN classes | Remove a separately included `libcanbus-release.aar` or vendor JAR |
+| Duplicate USB serial classes | Remove a separately included `usb-serial-for-android` dependency |
 | `UnsatisfiedLinkError` | Match the phone/emulator ABI and include all packaged native libraries |
 | No HCAN found | Check USB Host / OTG, cables, power and adapter connection |
+| No USB serial port found | Check OTG/cables and whether the chip is in the driver's default probe table |
 | USB permission denied | Wait for a successful permission broadcast before opening; check permission again after reconnection |
 | UI-thread exception or frozen Activity | Move synchronous device operations to a worker |
 | Requests time out | Check product, hand side, device ID, channel, CAN wiring and hand power |

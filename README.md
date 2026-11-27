@@ -14,7 +14,7 @@ The OmniHand SDK provides C++ and Python control APIs, an Android Java API, kine
 - **[Linux (x64/amd64)](linux/x64/README.md)**
 - **[Linux (arm64/aarch64)](linux/aarch64/README.md)**
 - **[Windows (x64)](windows/x64/README.md)**
-- **[Android (Java / HCAN)](android/README.md)**
+- **[Android (Java)](android/README.md)**
 
 ## API Documentation
 
