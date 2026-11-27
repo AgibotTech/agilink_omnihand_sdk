@@ -68,7 +68,7 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       CommunicationLogOptions log_options = {});
 #endif
 
-#ifndef __APPLE__
+#if !defined(__APPLE__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -113,12 +113,14 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
    * @param baudrate Compatibility parameter; must be 460800.
    * @return A unique pointer to OmniHand2025 instance
    */
+#ifndef __ANDROID__
   static std::unique_ptr<OmniHand2025> createHandByRs485(
       HandType hand_type,
       uint8_t hand_device_id,
       const std::string& uart_port,
       int32_t baudrate = 460800,
       CommunicationLogOptions log_options = {});
+#endif
 
   /**
    * @brief Factory method - USB communication (OmniHand 2025 only)
@@ -129,14 +131,16 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
    * @param baudrate Compatibility parameter; must be 460800.
    * @return A unique pointer to OmniHand2025 instance
    */
+#ifndef __ANDROID__
   static std::unique_ptr<OmniHand2025> createHandByUsb(
       HandType hand_type,
       uint8_t hand_device_id,
       const std::string& uart_port,
       int32_t baudrate = 460800,
       CommunicationLogOptions log_options = {});
+#endif
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @param hand_type Hand type (left/right)

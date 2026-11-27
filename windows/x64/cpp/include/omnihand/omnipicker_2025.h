@@ -341,19 +341,25 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
   // V1.2 DIP-equipped board: switches 1/2 ON, 3-6 OFF before power-on.
   // Firmware: rs485_mode=1, modbus_mode=0; save and reboot after changes.
   // Match the device's baud rate/node ID; uart_stopbits=0 means one stop bit.
+#ifndef __ANDROID__
   static std::unique_ptr<OmniPicker2025> createHandByRs485(
       HandType hand_type, uint8_t hand_device_id,
       const std::string& serial_port, uint32_t baudrate = 115200,
       CommunicationLogOptions log_options = {});
+#endif
 
+#ifndef __ANDROID__
   static std::unique_ptr<OmniPicker2025> createHandByUSB(
       CommunicationLogOptions log_options = {});
+#endif
   // Exact USB descriptor serial number from ScanUsbDevices(); no fallback to
   // another device. Empty retains the default first-device selection.
+#ifndef __ANDROID__
   static std::unique_ptr<OmniPicker2025> createHandByUSB(
       const std::string& usb_serial_number,
       CommunicationLogOptions log_options = {});
-#ifndef __APPLE__
+#endif
+#if !defined(__APPLE__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -390,7 +396,7 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
 #endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @param hand_type Hand type (left/right)

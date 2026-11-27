@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp">
+        <ImageView
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/agilink_logo"
+            android:background="@drawable/surface"
+            android:clipToOutline="true"
+            android:contentDescription="AGILINK" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="9dp"
+            android:text="OmniHand"
+            android:textSize="18sp"
+            android:textColor="@color/ink"
+            android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:id="@+id/connection_state"
+            style="@style/Caption"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp" />
+    </LinearLayout>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+        <ScrollView
+            android:id="@+id/connection_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:clipToPadding="false">
+            <LinearLayout style="@style/Page">
+                <LinearLayout style="@style/Group">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:gravity="center_vertical">
+                        <Spinner
+                            android:id="@+id/products"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:spinnerMode="dropdown"
+                            android:contentDescription="@string/product" />
+                        <Spinner
+                            android:id="@+id/hands"
+                            android:layout_width="104dp"
+                            android:layout_height="match_parent"
+                            android:spinnerMode="dropdown"
+                            android:contentDescription="@string/hand_side" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:background="@color/separator" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical">
+                        <Spinner
+                            android:id="@+id/device_selector"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:spinnerMode="dropdown"
+                            android:contentDescription="@string/devices" />
+                        <ImageButton
+                            android:id="@+id/scan"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            android:background="@drawable/refresh_button"
+                            android:backgroundTint="@null"
+                            android:src="@drawable/ic_refresh"
+                            android:tint="@color/control_tint"
+                            android:padding="11dp"
+                            android:scaleType="centerInside"
+                            android:contentDescription="@string/scan_devices" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:background="@color/separator" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:gravity="center_vertical">
+                        <LinearLayout
+                            android:id="@+id/serial_mode_field"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical"
+                            android:visibility="invisible">
+                            <TextView
+                                style="@style/Caption"
+                                android:paddingStart="8dp"
+                                android:paddingEnd="4dp"
+                                android:textSize="13sp"
+                                android:singleLine="true"
+                                android:text="@string/serial_protocol" />
+                            <Spinner
+                                android:id="@+id/serial_modes"
+                                android:layout_width="0dp"
+                                android:layout_height="match_parent"
+                                android:layout_weight="1"
+                                android:spinnerMode="dropdown"
+                                android:contentDescription="@string/serial_protocol" />
+                        </LinearLayout>
+                        <Button
+                            android:id="@+id/connect"
+                            style="@style/CompactButton"
+                            android:layout_height="30dp"
+                            android:paddingVertical="0dp"
+                            android:minWidth="68dp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/info_section"
+                    style="@style/Group"
+                    android:layout_marginTop="14dp"
+                    android:paddingVertical="12dp"
+                    android:visibility="gone">
+                    <LinearLayout
+                        android:id="@+id/device_info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+        <LinearLayout
+            android:id="@+id/control_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+            <LinearLayout style="@style/Group"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+                <AutoCompleteTextView
+                    android:id="@+id/saved_actions"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/text_button"
+                    android:popupBackground="@drawable/popup_background"
+                    android:drawableEnd="@drawable/ic_dropdown"
+                    android:drawableTint="@color/control_tint"
+                    android:paddingHorizontal="8dp"
+                    android:textSize="13sp"
+                    android:textColor="@color/control_text"
+                    android:textColorHint="@color/control_tint"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:inputType="none"
+                    android:cursorVisible="false"
+                    android:hint="@string/choose_action"
+                    android:contentDescription="@string/choose_action" />
+                <Button
+                    android:id="@+id/save_action"
+                    style="@style/CompactButton"
+                    android:text="@string/save_action" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/position_hint"
+                style="@style/Caption"
+                android:layout_marginTop="8dp"
+                android:visibility="gone" />
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginTop="8dp"
+                android:clipToPadding="false">
+                <GridLayout
+                    android:id="@+id/position_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+            </ScrollView>
+        </LinearLayout>
+        <ScrollView
+            android:id="@+id/gesture_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            android:clipToPadding="false">
+            <LinearLayout style="@style/Page">
+                <TextView
+                    android:id="@+id/gesture_hint"
+                    style="@style/Caption"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="12dp" />
+                <GridLayout
+                    android:id="@+id/gesture_grid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:columnCount="3" />
+            </LinearLayout>
+        </ScrollView>
+        <LinearLayout
+            android:id="@+id/tactile_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+                <Spinner
+                    android:id="@+id/tactile_axis"
+                    android:layout_width="84dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="end"
+                    android:visibility="gone"
+                    android:spinnerMode="dropdown"
+                    android:contentDescription="X / Y / Z" />
+                <FrameLayout
+                    android:id="@+id/tactile_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/settings_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:visibility="gone">
+                <LinearLayout style="@style/Group">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/language"
+                            android:textSize="13sp"
+                            android:textColor="@color/ink" />
+                        <Button
+                            android:id="@+id/language_zh"
+                            style="@style/Segment"
+                            android:text="中文" />
+                        <Button
+                            android:id="@+id/language_en"
+                            style="@style/Segment"
+                            android:text="English" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:background="@color/separator" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/appearance"
+                            android:textSize="13sp"
+                            android:textColor="@color/ink" />
+                        <Button
+                            android:id="@+id/theme_light"
+                            style="@style/Segment"
+                            android:text="@string/light" />
+                        <Button
+                            android:id="@+id/theme_dark"
+                            style="@style/Segment"
+                            android:text="@string/dark" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    style="@style/Group"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="14dp"
+                    android:paddingBottom="12dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:gravity="center_vertical">
+                        <TextView
+                            style="@style/Caption"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/system_log" />
+                        <Button
+                            android:id="@+id/copy_log"
+                            style="@style/CompactButton"
+                            android:text="@string/copy" />
+                        <Button
+                            android:id="@+id/clear_log"
+                            style="@style/CompactButton"
+                            android:text="@string/clear" />
+                    </LinearLayout>
+                    <ScrollView
+                        android:id="@+id/log_scroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1">
+                        <TextView
+                            android:id="@+id/system_log"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:textSize="10sp"
+                            android:textColor="@color/secondary"
+                            android:textIsSelectable="true" />
+                    </ScrollView>
+                </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:background="@color/separator" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface">
+        <LinearLayout
+            android:id="@+id/nav_connection"
+            style="@style/NavigationItem"
+            android:contentDescription="@string/tab_connection">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_connection"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_connection"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/nav_control"
+            style="@style/NavigationItem"
+            android:contentDescription="@string/tab_control">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_control"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_control"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/nav_gestures"
+            style="@style/NavigationItem"
+            android:contentDescription="@string/tab_gestures">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_gestures"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_gestures"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/nav_tactile"
+            style="@style/NavigationItem"
+            android:contentDescription="@string/tab_tactile">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_tactile"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_tactile"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/nav_settings"
+            style="@style/NavigationItem"
+            android:contentDescription="@string/tab_settings">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_settings"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_settings"/>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

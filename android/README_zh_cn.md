@@ -22,7 +22,7 @@ H3UM、OP3、OP1；串口支持范围见下表。
 | --- | --- |
 | `omnihand-android-1.1.12.aar` | 接入应用的 SDK |
 | `maven/` | 同一 SDK 的本地 Maven 仓库，含依赖声明及源码 JAR |
-| `omnihand-sample.apk` | 可直接安装的调试示例 |
+| `OmniHand.apk` | 可直接安装的调试示例 |
 | `sample/` | 完整 Java 示例工程，含 Gradle Wrapper、依赖配置、AAR 和源码 |
 | `README.md` / `README_zh_cn.md` | 英文／中文使用说明 |
 
@@ -49,16 +49,66 @@ USB 转 RS485 适配器须支持自动收发方向切换；本 SDK 不通过 RTS
 
 ## 先运行示例 APK
 
-1. 在 Android 8.0 / API 26 及以上的设备上安装 `omnihand-sample.apk`。
+1. 在 Android 8.0 / API 26 及以上的设备上安装 `OmniHand.apk`。
 2. 用 USB / OTG 连接 HCAN 或 USB 串口适配器，并接到已供电的灵巧手。
-3. 选择产品、左右手及通信方式，点击 **Scan devices**，选择扫描到的端口。
-4. H3L 选择 S/M 型号；填写 HCAN 通道和设备 ID。通道从 `0` 开始，设备 ID 为 `0` 时
-   沿用 C++ SDK 的默认值或探测行为。
-5. 点击 **Grant USB permission**，确认系统授权弹窗。
-6. 点击 **Connect**，再点击读取按钮（OP1 读取设备信息，其余产品读取电机位置）。
-7. 结束时点击 **Disconnect**。
+3. 选择产品全称、左右手，点击设备下拉框右侧的小刷新图标。HCAN 通道和串口端口
+   会一起列在下拉框中，选择一项即可，无需填写适配器索引、通道号或串口路径。
+4. H3L 的 S/M 型号直接在产品下拉框选择；O10 串口选择 USB / RS485 协议。示例不需要输入设备 ID，
+   固定传 `0`，沿用 C++ SDK 的产品默认值或探测行为。
+5. 点击 **连接 / Connect**，需要权限时会弹出 USB 授权框，同意后自动继续连接。
+6. 在手势页点击卡片发送动作，或在触觉页查看实时点阵。
+7. 结束时点击 **断开 / Disconnect**。拔出设备会关闭对应连接，重新插入后重新扫描连接。
 
-示例默认选择右手，执行扫描、授权、读取和断开，不会自动发送运动指令。
+示例默认右手，连接及切换产品不会自动发送动作。拖动控制滑杆、下拉选择已保存动作或点击手势卡片时才控制设备。
+H3L-M 暂无适用的预设手势。连接期间扫描按钮禁用，避免改变正在使用的设备映射。
+连接后逐行显示型号、固件版本、硬件版本、电压、自由度、设备 ID 和序列号，
+字段名用灰色、数值用主文字色；O10／H3L 显示 `标准 ID (私有 ID)`。
+支持广播发现的产品先查询 ID，未取得的字段显示“未获取”。
+左右手在连接后仍可切换，复用当前连接且不发送动作。紧凑手势卡片每行三张。
+
+应用名称为 **OmniHand**，图标使用 AGILINK logo。底部导航为“连接、控制、手势、触觉、设置”：
+
+- 连接：产品全称、左右手、扫描设备下拉框、小刷新图标、连接／断开按钮及设备信息。
+- 控制：每轴一行，依次为轴号、滑杆、设置数字、实际位置；支持保存动作和下拉执行。
+- 手势：只显示手势卡片。
+- 触觉：参考 Toolbox 双手触觉概览，以传感器轮廓和热区显示 raw 数据；三轴可选择 X、Y、Z 或模长。
+- 设置：中文／英文与浅色／深色切换，以及支持复制、清空的系统日志。
+
+数字输入后按完成／Enter 发送。普通产品在控制页可见且应用在前台时，每 300 ms 读取全轴实际位置；
+反馈只刷新实际值，不覆盖正在编辑的目标或已选动作。设备忙时跳过本轮，不积压请求。
+滑杆上下限来自 `getJointMotorPositionRange(axis)`，复用 C++ SDK 定义。
+拖动时最多每 80 ms 发送一次，同一轴只保留最新待发值，所有通信复用同一工作线程。
+离开控制页、进入后台、切换左右手或断开时清除待发值，已开始的请求允许正常返回。
+下拉选择动作立即整组发送，重复选择同一动作也执行；刷新列表、保存动作或恢复选择不发送指令。
+保存的是整组目标值，同名覆盖，
+按产品／型号、左右手和轴数分别保存在本机，重启应用后仍可使用。
+位置查询失败时未取得的轴显示“—”，不能把未知值当作 0 保存；可在手动设置全部轴后保存。
+OmniPicker 2025 使用 0–100% 开度，通过现有 `controlOp1` 发送，其他运动参数与 C++ 预设一致。
+该接口没有只读位置查询，因此进入页面不发送初始化动作；实际位置仅通过主动控制的回复更新，
+手动设置后才有可保存的目标值。
+
+系统日志集中记录收发明细、SDK 警告／错误及应用异常，最多保留 200 条／65536 个字符。
+页面不重复标签标题和产品／左右手，也不显示“手势已发送”等常规成功提示。
+示例连接后默认启用 `showDataDetails(true)`，记录 CAN ID／串口、SND／RCV、十六进制数据及 SDK 事件时间。
+示例请求间隔为 5 ms，接收超时为 250 ms；发送超时与 Toolbox 一致，HCAN 为 100 ms，串口为 20 ms。
+应用可用 `OmniHand.setLogListener(...)` 接收 SDK 日志；回调运行在日志线程，
+需要投递 UI 更新，不要在其中调用设备方法。
+
+位置和触觉共用一个 300 ms 定时器，控制页读位置，触觉页读 raw 触觉，其他页面不轮询。
+触觉仅在该页可见且应用在前台时查询，进入页面立即查询一次，之后固定每 300 ms
+触发轮询，暂不提供周期设置。上一轮未结束或正在执行其他设备操作时跳过本次触发，不积压请求。
+离开页面或进入后台后停止后续查询，当前同步请求允许正常返回。查询失败后在后续周期自动重试，无手动刷新按钮。
+概览覆盖 O10、H3L、H3UM T1.3／T1.5、OP3 的 raw 数据，不再逐点画圆，改为放大的传感器轮廓和柔和热区。
+H3UM T1.5 保留指尖／指肚、掌心上下片；OP3 显示 A／B 面。支持的产品未收到数据时也显示中性等待轮廓。
+O12 也显示五指及掌心的中性轮廓，不显示测量值。H3UM 默认使用 T1.5 的双片样式，收到 raw 数据后按实际类型更新。
+Android 不提供力值、合力或 O12 通道接口。当前 C++ SDK 的 O12、OP1 未提供可用的 raw 点阵实现。
+点数查询失败但 SDK 保留点数映射时继续尝试 raw 读取。O10 的 268 个 raw 值沿用 Toolbox 坐标和左右手方向。
+概览按手机／平板及横竖屏的可用宽高在一屏中紧凑排列，拇指轮廓比其他指尖更大。
+各区域名称居中，读数统一在第二行居中。O10 的点值单位为 1g，总和显示为 `123g`，不加 `sum` 或 Σ。
+三轴的总和使用所选分量或逐点模长；未收到数据时不显示总和。
+中性轮廓表示等待数据，没有测量值；读取失败后清除过期热区。
+O10 的热区使用固定 0–255 raw 色阶，其他产品按当前帧自动缩放；原始值不换算成压力单位。
+O10 raw 触觉仅适用于 HCAN 或标准 RS485；USB 私有协议模式不支持，页面会提示切换连接方式。
 
 ## 构建完整示例工程
 
@@ -135,12 +185,13 @@ Android SDK 33 / Build Tools 33.0.2。应用也可以采用自己的兼容构建
 
 完整 Activity 为
 [MainActivity.java](sample/src/main/java/com/agilink/omnihand/sample/MainActivity.java)，
+手势目录为 [GestureCatalog.java](sample/src/main/java/com/agilink/omnihand/sample/GestureCatalog.java)，
 Manifest 参考 [AndroidManifest.xml](sample/src/main/AndroidManifest.xml)。
 
-在 Java Android 应用中复制这两个文件；示例包名为
+复用示例的整个 `sample/src/main/` 目录，包含 Java、布局、图标和翻译资源；示例包名为
 `com.agilink.omnihand.sample`。可将应用的 namespace / applicationId 配置为该包名，
 或按自己的应用包名调整 Activity 的 `package` 和 Manifest。
-界面由 Java 创建，无需复制布局或图片资源。
+同目录的 `TactileFrame.java` 和 `TactileView.java` 提供触觉数据整理与画布绘制。
 
 SDK Manifest 中已经声明 USB Host，Gradle 会将其合并到应用：
 
@@ -177,16 +228,17 @@ Kotlin 运行库首次解析需要访问 Maven Central，或已存在于 Gradle 
 
 ## Java 调用顺序
 
-**扫描 → 选择 HCAN → USB 授权 → 连接 → 读写 → 关闭。**
+**统一扫描 → 选择通道或端口 → USB 授权 → 连接 → 读写 → 关闭。**
 
-1. 工作线程调用 `OmniHand.scanHcan(context)`，得到 `HcanAdapter[]`。
-2. 对选中适配器的 `usbDevice` 调用
+1. 工作线程调用 `OmniHand.scanDevices(context)`，得到 `ScannedDevice[]`。
+   每项为一个 CAN FD 通道或串口端口，通过 `transport` 区分 HCAN / SERIAL。
+2. 对选中结果的 `usbDevice` 调用
    `UsbManager.requestPermission(device, pendingIntent)`。
 3. 收到 `EXTRA_PERMISSION_GRANTED == true` 的广播后，在工作线程连接。
 4. 后续调用复用连接；断开、退出页面或 USB 拔出时，在工作线程调用 `close()`。
 
 完整授权代码见示例的 `requestPermission()` 和 `receiver`。
-下面的方法放在 Activity 内，在授权成功后传入选中的 `adapter`，读取一次后关闭：
+下面的方法放在 Activity 内，在授权成功后传入选中的 `device`，读取一次后关闭：
 
 ```java
 import android.util.Log;
@@ -197,19 +249,18 @@ import java.util.concurrent.Executors;
 
 private final ExecutorService communicationWorker = Executors.newSingleThreadExecutor();
 
-private void readPositions(OmniHand.HcanAdapter adapter) {
-  communicationWorker.execute(() -> readPositionsOnWorker(adapter));
+private void readPositions(OmniHand.ScannedDevice device) {
+  communicationWorker.execute(() -> readPositionsOnWorker(device));
 }
 
-private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
+private void readPositionsOnWorker(OmniHand.ScannedDevice device) {
   try (OmniHand hand =
-      OmniHand.openHcan(
+      OmniHand.open(
           getApplicationContext(),
           OmniHand.Product.OMNIHAND_2025,
           OmniHand.Hand.RIGHT,
           0,
-          adapter.index,
-          0)) {
+          device)) {
     short[] positions = hand.getAllJointMotorPositions();
     Log.i("OmniHand", "Motor positions: " + Arrays.toString(positions));
   } catch (Exception error) {
@@ -218,8 +269,21 @@ private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
 }
 ```
 
-`openHcan` 的参数依次为 Context、产品、左右手、灵巧手设备 ID、适配器索引、
-通道号。左右手为 `Hand.LEFT` / `Hand.RIGHT`。连接本身不发送运动指令。
+`open` 的参数依次为 Context、产品、左右手、灵巧手设备 ID、扫描结果。
+左右手为 `Hand.LEFT` / `Hand.RIGHT`，串口默认 RS485；O10 USB 使用
+`open(..., device, OmniHand.SerialMode.USB)`。H3L-M 使用
+`open(context, OmniHand.H3LModel.H3L_M, hand, id, device)`。
+产品及串口协议由应用选择，USB 枚举不能推断。连接本身不发送运动指令。
+
+`ScannedDevice.id` 可保留当前 USB 接入期间的列表选择，`displayName` 用于显示。
+列表格式为 `HCAN CH0 /dev/…` 或 `serial Port0 /dev/…`，串口始终保留端口号以区分同一设备上的端口。
+`permissionGranted` 是扫描时快照，授权后通过 `UsbManager` 再检查。
+设备拔出后应关闭连接，重新插入后重新扫描并选择；HCAN 扫描结果在新一轮枚举后失效，
+避免旧索引指向另一台适配器。全部 HCAN 通道关闭后才刷新其枚举映射。
+原有 `scanHcan` / `openHcan`、`scanSerial` / `openSerial` 仍可单独使用。
+
+连接后在工作线程调用 `hand.setHandType(OmniHand.Hand.LEFT)` 或 `RIGHT`，可更新
+SDK 的左右手解释及运动学，不需要断开重连，也不发送运动指令。
 
 持续控制时，将 `OmniHand` 实例保存在工作线程中复用。不要放在 UI 线程读写；
 连接、查询、控制、OTA 和关闭均为同步调用。同一实例会串行执行调用，`close()`
@@ -287,7 +351,6 @@ USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验�
 | 带时间戳的位置 | `getAllPositionsWithTimestamp()`、`setAllPositionsWithTimestamp(short[])` |
 | 主动关节角 | `getAllActiveJointAngles()`、`setAllActiveJointAngles(double[])` |
 | 触觉 | `initTactilePointsMap()`、`getAllTactileSensorDataRaw()` |
-| O12 触觉 | `getO12TactileSensorData(OmniHand.Finger)` |
 | OP1 控制 | `controlOp1(position, velocity, force, acceleration, deceleration)` |
 | 通信参数 | `setRequestInterval(ms)`、`setFrameRecvTimeout(ms)`、`setFrameSendTimeout(ms)` |
 | 整机 OTA（依产品与通信方式） | `updateFirmware(path, listener)` |

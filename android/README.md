@@ -23,7 +23,7 @@ access or root permission is required.
 | --- | --- |
 | `omnihand-android-1.1.12.aar` | SDK for application integration |
 | `maven/` | Local Maven repository, dependency metadata and sources JAR |
-| `omnihand-sample.apk` | Installable debug sample |
+| `OmniHand.apk` | Installable debug sample |
 | `sample/` | Complete Java project with Gradle Wrapper, dependencies, AAR and sources |
 | `README.md` / `README_zh_cn.md` | English / Chinese guides |
 
@@ -55,17 +55,92 @@ the SDK does not drive RTS for manual direction control.
 
 ## Try the sample APK
 
-1. Install `omnihand-sample.apk` on Android 8.0 / API 26 or later.
+1. Install `OmniHand.apk` on Android 8.0 / API 26 or later.
 2. Connect HCAN or a USB serial adapter over USB / OTG to the powered hand.
-3. Select the product, hand side and transport, click **Scan devices**, then select a port.
-4. Select S/M for H3L. Enter the HCAN channel and hand device ID. Channels are
-   zero-based; device ID `0` uses the C++ product default/discovery behavior.
-5. Click **Grant USB permission** and accept the Android permission dialog.
-6. Click **Connect**, then read positions (or device information for OP1).
-7. Click **Disconnect** when finished.
+3. Select the full product name and hand side. Click the small refresh icon beside
+   the device dropdown, then select an HCAN channel or serial port. Adapter indices, channels and port
+   paths are taken from the result; no manual addressing is needed.
+4. Select H3L S/M directly in the product dropdown, or USB / RS485 protocol for O10 serial. The sample has no
+   hand device ID input: it passes `0` for C++ product default/discovery behavior.
+5. Click **Connect**. Accept the USB permission dialog if prompted; connection
+   continues automatically after approval.
+6. Click a gesture card to send it, or open Tactile to view live points.
+7. Click **Disconnect** when finished. Removal closes the affected connection;
+   after replugging, scan and select the device again.
 
-The sample defaults to the right hand and demonstrates scanning, authorization,
-reading and disconnecting. It sends no motion commands automatically.
+The sample defaults to the right hand. Connecting or selecting a product sends
+no motion commands; gesture cards send only when clicked. H3L-M has no preset
+cards. Scanning is disabled while connected to preserve active adapter mappings.
+After connecting, the sample displays the model, firmware, hardware, voltage, DOF,
+device ID and serial number on separate lines. Missing fields show Unavailable.
+Hand side remains selectable without reconnecting or sending motion commands.
+Compact gesture cards are arranged three per row.
+
+The app is named **OmniHand**, uses the AGILINK logo, and has five bottom tabs:
+Connection, Control, Gestures, Tactile and Settings. The compact connection page combines
+full product names (including H3L S/M), a device dropdown with a small refresh icon,
+a single Connect/Disconnect button and device information. Model, firmware,
+hardware, voltage, DOF, device ID and serial number each occupy one line.
+Products supporting broadcast discovery query the ID before reading vendor information.
+Field labels use a secondary color and values use the primary text color. O10/H3L
+IDs include the discovered private ID in parentheses.
+Settings switches Chinese/English and Light/Dark in place, persists both choices,
+and keeps the current USB connection alive.
+
+Control lays out each axis in one row: axis name, slider, editable target and actual position.
+Press Done/Enter to send a numeric target. Actual positions update every 300 ms while this
+page is visible in the foreground; feedback never overwrites edited targets or a loaded action.
+Busy ticks are skipped without building a request backlog. Slider limits come from
+`getJointMotorPositionRange(axis)`, which reuses the C++ SDK bounds. Dragging sends at most
+one command every 80 ms and retains only the latest pending value for each axis on a slow link.
+All requests use the shared device worker. Leaving the page, backgrounding, changing the hand
+side or disconnecting clears pending commands; a request already running finishes normally.
+Selecting an action sends its complete target vector, including selecting the same action again.
+Refreshing the list, saving an action and restoring the selection do not send commands.
+Save records all slider targets locally, grouped by product/model, hand side and motor count.
+Saving the same name overwrites it. Unknown axes display “—” and cannot be saved as zeros;
+read positions successfully or explicitly set every axis first.
+OmniPicker 2025 uses 0–100% opening through `controlOp1`, with the same motion parameters
+as the C++ presets. It has no read-only position query, so entering the page sends no command;
+its actual position is updated only from replies to explicit control commands.
+
+Pages omit repeated tab titles and product/hand labels. Gestures shows only cards.
+Settings includes a system log with Copy/Clear for communication details, SDK warnings/errors and app
+exceptions, bounded to 200 entries / 65536 characters. The sample enables `showDataDetails(true)`
+after connecting to log CAN IDs / serial ports, SND/RCV, hex data and SDK event timestamps.
+Its request interval is 5 ms and receive timeout is 250 ms. Send timeouts match Toolbox:
+100 ms for HCAN and 20 ms for serial. Applications can use
+`OmniHand.setLogListener(...)`; this runs on the logging thread, so post UI updates
+and do not call device methods from the callback.
+
+Position and tactile polling share one 300 ms timer: Control reads positions, Tactile
+reads raw tactile data, and the other tabs do not poll. The tactile page
+reads immediately on entry, then polls every 300 ms with no interval setting.
+Ticks are skipped while a read or another device operation is active, without a
+request backlog. Leaving the page stops future reads; an active synchronous read
+finishes normally. Failed reads retry on subsequent ticks without a manual refresh button.
+The view follows Toolbox's dual-hand tactile overview: neutral sensor contours with
+soft contact heat, rather than separate point dots. It fits the five fingertips and
+palm/dorsum into one screen in either orientation, using larger surfaces and less
+space between fingers. The overview covers O10, H3L, H3UM T1.3/T1.5 and OP3 raw data.
+H3UM T1.5 keeps fingertip/finger-pad and upper/lower palm sheets separate; OP3 labels
+its two surfaces A/B. All supported products show waiting surfaces before receiving data.
+O12 also shows neutral fingertip/palm contours, without measurements. H3UM defaults
+to the T1.5 two-part surfaces; received raw data selects the actual layout.
+The thumb surface is larger than the other fingertips. Every region centers its name
+on the first line and its reading on the second line. O10 values use the protocol's 1g unit and
+show totals such as `123g`, without a `sum` label or Σ. Other products show sums
+of the selected raw component or per-point magnitude;
+waiting surfaces have no sum. O10 uses Toolbox's protocol coordinates and hand-side
+mirroring for all 268 raw values. Waiting surfaces have no measured value; failed
+reads clear stale heat. Three-axis data offers X/Y/Z/magnitude. Android binds only raw
+tactile data and point metadata, without force or O12 channel interfaces. O12 and
+OP1 have no usable raw point-array implementation in the current C++ SDK.
+If metadata queries fail, the sample attempts a raw read with an existing SDK point map.
+O10 uses a fixed 0–255 raw color range; other products scale to the current frame.
+Raw values are not converted to pressure units.
+O10 raw tactile data requires HCAN or standard RS485. Its private-protocol USB
+mode is unsupported and displays a connection-mode hint instead of polling.
 
 ## Build the complete sample project
 
@@ -146,12 +221,14 @@ uncompressed native libraries.
 
 The complete Activity is
 [MainActivity.java](sample/src/main/java/com/agilink/omnihand/sample/MainActivity.java),
-with an accompanying [AndroidManifest.xml](sample/src/main/AndroidManifest.xml).
+with [GestureCatalog.java](sample/src/main/java/com/agilink/omnihand/sample/GestureCatalog.java)
+and [AndroidManifest.xml](sample/src/main/AndroidManifest.xml).
 
-Copy these into a Java Android application. The sample package is
+Reuse the whole `sample/src/main/` directory, including Java, layouts, icons and
+translation resources. `TactileFrame.java` and `TactileView.java` implement the
+tactile data model and canvas. The sample package is
 `com.agilink.omnihand.sample`: use that namespace / applicationId, or adapt the
-Activity package and Manifest to your application. The UI is created in Java;
-no layout or image resources need to be copied.
+Activity package and Manifest to your application.
 
 The SDK Manifest already declares USB Host, and Gradle merges it into the app:
 
@@ -191,11 +268,13 @@ or a populated Gradle cache.
 
 ## Java lifecycle
 
-**Scan → select HCAN → obtain USB permission → connect → read/write → close.**
+**Scan → select a channel or port → USB permission → connect → read/write → close.**
 
-1. Call `OmniHand.scanHcan(context)` on a worker to obtain `HcanAdapter[]`.
+1. Call `OmniHand.scanDevices(context)` on a worker to obtain `ScannedDevice[]`.
+   Each item is one CAN FD channel or serial port; `transport` distinguishes
+   HCAN and SERIAL when both are attached.
 2. Call `UsbManager.requestPermission(device, pendingIntent)` with the selected
-   adapter's `usbDevice`.
+   result's `usbDevice`.
 3. Wait for the broadcast with `EXTRA_PERMISSION_GRANTED == true`, then open
    the hand on a worker.
 4. Reuse that connection. Schedule `close()` on the worker when disconnecting,
@@ -203,7 +282,7 @@ or a populated Gradle cache.
 
 See `requestPermission()` and `receiver` in the sample for the complete USB
 flow. Put the following members in an Activity and pass the selected,
-authorized adapter to read once and close the connection:
+authorized result to read once and close the connection:
 
 ```java
 import android.util.Log;
@@ -214,19 +293,18 @@ import java.util.concurrent.Executors;
 
 private final ExecutorService communicationWorker = Executors.newSingleThreadExecutor();
 
-private void readPositions(OmniHand.HcanAdapter adapter) {
-  communicationWorker.execute(() -> readPositionsOnWorker(adapter));
+private void readPositions(OmniHand.ScannedDevice device) {
+  communicationWorker.execute(() -> readPositionsOnWorker(device));
 }
 
-private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
+private void readPositionsOnWorker(OmniHand.ScannedDevice device) {
   try (OmniHand hand =
-      OmniHand.openHcan(
+      OmniHand.open(
           getApplicationContext(),
           OmniHand.Product.OMNIHAND_2025,
           OmniHand.Hand.RIGHT,
           0,
-          adapter.index,
-          0)) {
+          device)) {
     short[] positions = hand.getAllJointMotorPositions();
     Log.i("OmniHand", "Motor positions: " + Arrays.toString(positions));
   } catch (Exception error) {
@@ -235,9 +313,26 @@ private void readPositionsOnWorker(OmniHand.HcanAdapter adapter) {
 }
 ```
 
-`openHcan` takes the Context, product, hand side, hand device ID, adapter index
-and channel, in that order. Select `Hand.LEFT` or `Hand.RIGHT`. Opening a
-connection does not send a motion command.
+`open` takes the Context, product, hand side, hand device ID and scanned result.
+Select `Hand.LEFT` or `Hand.RIGHT`. Serial defaults to RS485; O10 direct USB uses
+`open(..., device, OmniHand.SerialMode.USB)`. For H3L-M use
+`open(context, OmniHand.H3LModel.H3L_M, hand, id, device)`.
+USB enumeration cannot infer the hand product or its serial protocol.
+Opening a connection does not send a motion command.
+
+`ScannedDevice.id` can preserve selection during the current USB attachment;
+`displayName` uses `HCAN CH0 /dev/…` or `serial Port0 /dev/…`. Serial entries always
+include the port number to distinguish ports on the same USB device.
+`permissionGranted` is a scan-time snapshot, so
+check `UsbManager` again after authorization. Close removed devices and rescan
+after replugging. A new HCAN enumeration invalidates older results to prevent
+opening a different adapter through a stale index. Adapter mappings refresh
+only after all HCAN channels close. The existing `scanHcan` / `openHcan` and
+`scanSerial` / `openSerial` APIs remain available for separate backend access.
+
+On the same worker, call `hand.setHandType(OmniHand.Hand.LEFT)` or `RIGHT` to
+update the SDK's hand-side interpretation and kinematics after connecting.
+This reuses the connection and sends no motion command.
 
 For ongoing control, keep and reuse the `OmniHand` instance on your worker.
 Connection, queries, control, OTA and closing are synchronous; keep them off the
@@ -308,10 +403,10 @@ use `OmniHand.H3LModel.H3L_S` to select S explicitly.
 | --- | --- |
 | Device information | `getVendorInfo()`, `getDeviceInfo()`, `getMotorCount()` |
 | All-axis position query/control | `getAllJointMotorPositions()`, `setAllJointMotorPositions(short[])` |
+| Inclusive position bounds (1-based axis, excluding OP1) | `getJointMotorPositionRange(axis)` |
 | Timestamped positions | `getAllPositionsWithTimestamp()`, `setAllPositionsWithTimestamp(short[])` |
 | Active joint angles | `getAllActiveJointAngles()`, `setAllActiveJointAngles(double[])` |
 | Tactile data | `initTactilePointsMap()`, `getAllTactileSensorDataRaw()` |
-| O12 tactile data | `getO12TactileSensorData(OmniHand.Finger)` |
 | OP1 control | `controlOp1(position, velocity, force, acceleration, deceleration)` |
 | Communication settings | `setRequestInterval(ms)`, `setFrameRecvTimeout(ms)`, `setFrameSendTimeout(ms)` |
 | Hand OTA (product/transport dependent) | `updateFirmware(path, listener)` |

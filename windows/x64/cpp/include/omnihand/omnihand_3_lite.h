@@ -81,7 +81,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       CommunicationLogOptions log_options = {});
 #endif
 
-#ifndef __APPLE__
+#if !defined(__APPLE__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -132,7 +132,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
 #endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @param hand_type Hand type (left/right)
@@ -212,19 +212,23 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
    * @param baud_rate Baud rate (default 460800)
    * @return A unique pointer to OmniHand3Lite instance
    */
+#ifndef __ANDROID__
   static std::unique_ptr<OmniHand3Lite> createHandByRs485(
       HandType hand_type,
       uint8_t hand_device_id,
       const std::string& serial_port,
       uint32_t baud_rate = 460800,
       CommunicationLogOptions log_options = {});
+#endif
 
+#ifndef __ANDROID__
   static std::unique_ptr<OmniHand3Lite> createHandMByRs485(
       HandType hand_type,
       uint8_t hand_device_id,
       const std::string& serial_port,
       uint32_t baud_rate = 460800,
       CommunicationLogOptions log_options = {});
+#endif
 
   h3l::H3LModel GetModel() const { return model_; }
 

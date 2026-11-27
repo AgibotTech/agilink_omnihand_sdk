@@ -4,6 +4,10 @@ android {
     namespace = "com.agilink.omnihand.sample"
     buildToolsVersion = "33.0.2"
     compileSdk = 33
+    // Both languages must remain available for the in-app language selector.
+    bundle {
+        language { enableSplit = false }
+    }
     defaultConfig {
         applicationId = "com.agilink.omnihand.sample"
         minSdk = 26
@@ -24,6 +28,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     if (findProject(":omnihand") != null) {
         implementation(project(":omnihand"))
     } else {

@@ -232,7 +232,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       CommunicationLogOptions log_options = {});
 #endif
 
-#ifndef __APPLE__
+#if !defined(__APPLE__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -267,7 +267,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
 #endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -458,73 +458,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    */
   virtual bool GetAllTactile(AllTactileFrame& frame) { (void)frame; return false; }
 
-  // ============ T1.5 Extended API ============
-  // Motion parameters: signed int16 protocol values, independent of the
-  // measured velocity returned by GetJointMotorVelo (register 0x12).
-  // Motor indices are 1~21; all-axis vectors follow GetJointNames() order
-  // and must contain exactly 21 values. T1.3 sends no request.
-  // Setters return device-reported values; single setters return -1 on
-  // failure/unsupported revision, all-axis setters return an empty vector.
-  // Single getters return 0 on failure; all-axis getters return an empty vector.
-  // Speed (0x31): degrees/s. Acceleration/deceleration (0x32/0x33): degrees/s^2.
-  int16_t SetJointMotorSpeed(uint8_t joint_motor_index, int16_t speed);
-  int16_t GetJointMotorSpeed(uint8_t joint_motor_index) const;
-  std::vector<int16_t> SetAllJointMotorSpeed(const std::vector<int16_t>& speeds);
-  std::vector<int16_t> GetAllJointMotorSpeed() const;
-
-  int16_t SetJointMotorAcceleration(uint8_t joint_motor_index, int16_t acceleration);
-  int16_t GetJointMotorAcceleration(uint8_t joint_motor_index) const;
-  std::vector<int16_t> SetAllJointMotorAcceleration(const std::vector<int16_t>& accelerations);
-  std::vector<int16_t> GetAllJointMotorAcceleration() const;
-
-  int16_t SetJointMotorDeceleration(uint8_t joint_motor_index, int16_t deceleration);
-  int16_t GetJointMotorDeceleration(uint8_t joint_motor_index) const;
-  std::vector<int16_t> SetAllJointMotorDeceleration(const std::vector<int16_t>& decelerations);
-  std::vector<int16_t> GetAllJointMotorDeceleration() const;
-
-  // Synchronous Eyou motor upgrade, currently supported over T1.5 CAN only.
-  // Owns pass-through entry and cleanup on success, failure and exceptions.
-  // Suspend other hand requests until this returns. Do not reenter hand
-  // methods from progress callbacks. Progress counts acknowledged 1KB blocks;
-  // errors use SDK OtaErrorCode values, not the motor's raw status byte.
-  // Success requires all block CRC replies, App detection and exit command delivery.
-  // Returns the confirmed App version on success, or empty on failure.
-  // An interrupted upgrade can be restarted from offset 0 when the motor is in Boot.
-  // Wait 0~60000 ms after each pass-through switch; default 180 ms.
-  virtual std::string UpdateJointMotorFirmware(
-      uint8_t node_id, const std::string& file_name,
-      OtaProgressCallback progress_callback = nullptr,
-      int pass_through_wait_ms = 180) {
-    (void)node_id;
-    (void)file_name;
-    (void)pass_through_wait_ms;
-    if (progress_callback) {
-      progress_callback(static_cast<int>(OtaErrorCode::AGILINK_OTA_NOT_SUPPORTED),
-                        0, OtaProgressStatus::AGILINK_OTA_ERROR);
-    }
-    return {};
-  }
-
-  // Read register 0x28 for motor indices 1~21; returns empty on failure or unsupported revision.
-  virtual std::string GetMotorVersion(uint8_t joint_motor_index) const {
-    (void)joint_motor_index;
-    return {};
-  }
-
-  /**
-   * @brief Reads one motor's detailed diagnostic state through register 0x81.
-   * @param joint_motor_index Motor index, 1~21; 0 (all motors) is not supported.
-   * @param info Output in protocol units; cleared on failure.
-   * @return true for a complete reply; false for an invalid index, unsupported
-   *         revision, communication failure, or a reply shorter than 32 bytes.
-   */
-  virtual bool GetMotorDiagnosticInfo(uint8_t joint_motor_index,
-                                      H3UMMotorDiagnosticInfo& info) const {
-    (void)joint_motor_index;
-    info = {};
-    return false;
-  }
-
   TimestampedResult<int16_t> GetTemperatureOfPalmWithTimestamp() const;
   TimestampedResult<int16_t> GetTemperatureOfPowerWithTimestamp() const;
 
@@ -545,24 +478,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   virtual void ClearAllErrorReport() {}
   virtual void ClearErrorReport(unsigned char joint_motor_index) { (void)joint_motor_index; }
 
-  // Append new virtual APIs to preserve the slots of existing declarations.
-  // Scan global nodes 1~21 over T1.5 CAN; owns pass-through entry and cleanup.
-  // Attempts cleanup before returning or propagating a callback exception.
-  // Each valid reply invokes callback(node_id, in_boot, version) synchronously.
-  // Probe Boot first, then CANopen on no valid Boot reply; absent nodes are skipped.
-  // Returns true after a completed scan and exit delivery, even with no nodes.
-  // Suspend other hand requests until this returns.
-  // Callbacks must not reenter hand methods.
-  // Callback exceptions propagate to the caller. No Python binding.
-  // Wait 0~60000 ms after each pass-through switch; default 20 ms.
-  virtual bool ScanJointMotorFirmware(
-      std::function<void(uint8_t node_id, bool in_boot,
-                         const std::string& version)> callback,
-      int pass_through_wait_ms = 20) {
-    (void)callback;
-    (void)pass_through_wait_ms;
-    return false;
-  }
 
  protected:
   OmniHand3UltraM() = default;
@@ -579,12 +494,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   void Reset(uint8_t device_id, HandType hand_type, h3um::H3UMRevision revision);
   void OnHandTypeChanged() override;
 
-  bool ValidateMotorMotionParameter(uint8_t joint_motor_index, size_t count) const;
-  virtual std::vector<int16_t> WriteMotorMotionParameter(
-      uint8_t register_id, uint8_t joint_motor_index,
-      const std::vector<int16_t>& values) = 0;
-  virtual std::vector<int16_t> ReadMotorMotionParameter(
-      uint8_t register_id, uint8_t joint_motor_index) const = 0;
 
   /**
    * @brief Per-joint linear rad <-> motor-tick solver for OmniHand 3 Ultra.
