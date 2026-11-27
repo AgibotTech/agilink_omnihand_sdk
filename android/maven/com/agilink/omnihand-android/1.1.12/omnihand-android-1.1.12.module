@@ -1,0 +1,87 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.agilink",
+    "module": "omnihand-android",
+    "version": "1.1.12",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "7.6.6"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "omnihand-android-1.1.12.aar",
+          "url": "omnihand-android-1.1.12.aar",
+          "size": 839097,
+          "sha512": "d4cf2f73eb338c8b25aab54fad3e282cff1864abfcba7c5e6c854f75a6da295f68f6355dd677e0ad09c1faa69d6fa9abc9259fe59c5a7cdf558a393f32b0d41c",
+          "sha256": "f352ef33c06719550b83f35aad769045d4d5f62f07ec010c5984969b8d05c20c",
+          "sha1": "e88c68ab7a88f2a12d744fea84b2a8335690a1b3",
+          "md5": "05daaebbd150de46f29294a97265efb3"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "omnihand-android-1.1.12.aar",
+          "url": "omnihand-android-1.1.12.aar",
+          "size": 839097,
+          "sha512": "d4cf2f73eb338c8b25aab54fad3e282cff1864abfcba7c5e6c854f75a6da295f68f6355dd677e0ad09c1faa69d6fa9abc9259fe59c5a7cdf558a393f32b0d41c",
+          "sha256": "f352ef33c06719550b83f35aad769045d4d5f62f07ec010c5984969b8d05c20c",
+          "sha1": "e88c68ab7a88f2a12d744fea84b2a8335690a1b3",
+          "md5": "05daaebbd150de46f29294a97265efb3"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "omnihand-android-1.1.12-sources.jar",
+          "url": "omnihand-android-1.1.12-sources.jar",
+          "size": 7775,
+          "sha512": "ff588c5271a624399323911c4fbd0123c777df73ce83dbdec872fb56a7c949294889150c47834fb0c4215d5c9e67d33218fcc6bb5611e2accee4bb209aa407ec",
+          "sha256": "226884a21abfcd3e6b15fd5271f0094b9fc4327efd922c5bbb759980ca2ceee7",
+          "sha1": "01f4fde9baf3a9d25f8efadbb7ec083164e84e18",
+          "md5": "87ef8f00e4cd897cc82d8c6bce42e777"
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 [English Documentation](README.md)
 
-OmniHand SDK 为 OmniHand 系列产品提供 C++、Python 控制接口、运动学求解器及 ROS2 接入。
+OmniHand SDK 为 OmniHand 系列产品提供 C++、Python 控制接口、Android Java 接口、运动学求解器及 ROS2 接入。
 
 ## 快速链接
 
@@ -14,6 +14,7 @@ OmniHand SDK 为 OmniHand 系列产品提供 C++、Python 控制接口、运动�
 - **[Linux (x64/amd64)](linux/x64/README_zh_cn.md)**
 - **[Linux (arm64/aarch64)](linux/aarch64/README_zh_cn.md)**
 - **[Windows (x64)](windows/x64/README_zh_cn.md)**
+- **[Android（Java / HCAN）](android/README_zh_cn.md)**
 
 ## API 文档
 
