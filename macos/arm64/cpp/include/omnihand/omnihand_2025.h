@@ -1,0 +1,341 @@
+// Copyright (c) 2025, Agibot Co., Ltd.
+// AGILINK OmniHand SDK is licensed under Mulan PSL v2.
+
+/**
+ * @file omnihand_2025.h
+ * @brief OmniHand 2025 (O10) interface class - 10 DOF
+ * @note This is the public interface for OmniHand 2025 product
+ */
+
+#ifndef AGILINK_OMNIHAND_2025_H
+#define AGILINK_OMNIHAND_2025_H
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+#include "omnihand/omnihand.h"
+#include "omnihand/i_o10_tactile_sensor_1d.h"
+#include "omnihand/proto.h"
+#include "omnihand/ota_types.h"
+#include "omnihand/kinematics/omnihand_2025/omnihand_2025_solver.h"
+
+namespace agilink {
+namespace omnihand {
+
+/**
+ * @brief OmniHand 2025 (O10) interface class - 10 DOF
+ * 
+ * This class provides the public interface for OmniHand 2025 product.
+ * It includes all methods supported by O10, including 1D tactile sensors.
+ * 
+ * @note Inherits from IO10TactileSensor1D for 1D tactile sensor interface.
+ */
+class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
+ public:
+  // Constants
+  static constexpr unsigned char kDegreesOfActiveFreedom = 10;  // DoA
+  static constexpr unsigned char kDegreesOfPassiveFreedom = 6;  // DoP
+  /** @brief Default hand device ID on the bus for O10 (protocol value 1). Pass explicitly to factories. */
+  static constexpr uint8_t kDefaultHandDeviceId = 1u;
+
+  virtual uint16_t GetPrivateHandDeviceIdByBroadcast() = 0;
+  virtual uint16_t GetPrivateHandDeviceId() = 0;
+
+  TimestampedResult<std::vector<TactileSensorData>> GetAllTactileSensorDataWithTimestamp() const;
+
+  virtual ~OmniHand2025() = default;
+
+  // ============ Factory Methods ============
+  // Zero selects default IDs; it does not request address discovery.
+  // For CAN discovery, call GetHandDeviceIdByBroadcast() after creation.
+  // Creates this product from one context; retains its identity and callback.
+  // Invalid configuration/reuse throws; initialization failure returns nullptr.
+  static std::unique_ptr<OmniHand2025> CreateHand(
+      std::shared_ptr<DeviceContext> context);
+
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
+  static std::unique_ptr<OmniHand2025> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  // Uses the exact device identity returned by ScanPcanDevices().
+  static std::unique_ptr<OmniHand2025> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+#endif
+
+#if !defined(__APPLE__) && !defined(__ANDROID__)
+  /**
+   * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param canfd_device_id USB CANFD adapter device index
+   * @param canfd_channel_id CAN channel index (default 0)
+   *        - Dual-channel (USBCANFD-200U): can0=0, can1=1
+   *        - Single-channel (USBCANFD-100U): always 0
+   * @return A unique pointer to OmniHand2025 instance
+   */
+  static std::unique_ptr<OmniHand2025> createHandByZlgcan(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      uint8_t canfd_device_id,
+      uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  /**
+   * @brief Factory method - CAN communication (ZLG USB CANFD) by serial number
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param usbcanfd_serial_number USB CANFD device serial number (supports partial matching)
+   * @param canfd_channel_id CAN channel index (default 0)
+   *        - Dual-channel (USBCANFD-200U): can0=0, can1=1
+   *        - Single-channel (USBCANFD-100U): always 0
+   * @return A unique pointer to OmniHand2025 instance, or nullptr if device not found
+   */
+  static std::unique_ptr<OmniHand2025> createHandByZlgcan(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      const std::string& usbcanfd_serial_number,
+      uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+#endif
+
+
+  /**
+   * @brief Factory method - RS485 communication
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param uart_port Serial port path (e.g., "/dev/ttyUSB0")
+   * @param baudrate Compatibility parameter; must be 460800.
+   * @return A unique pointer to OmniHand2025 instance
+   */
+#ifndef __ANDROID__
+  static std::unique_ptr<OmniHand2025> createHandByRs485(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      const std::string& uart_port,
+      int32_t baudrate = 460800,
+      CommunicationLogOptions log_options = {});
+#endif
+
+  /**
+   * @brief Factory method - USB communication (OmniHand 2025 only)
+   * @note Pass `kDefaultHandDeviceId` explicitly; `uart_port` has no default.
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param uart_port Serial port path (e.g., "/dev/ttyACM0" or "COM3")
+   * @param baudrate Compatibility parameter; must be 460800.
+   * @return A unique pointer to OmniHand2025 instance
+   */
+#ifndef __ANDROID__
+  static std::unique_ptr<OmniHand2025> createHandByUsb(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      const std::string& uart_port,
+      int32_t baudrate = 460800,
+      CommunicationLogOptions log_options = {});
+#endif
+
+#if defined(__linux__) && !defined(__ANDROID__)
+  /**
+   * @brief Factory method - SocketCAN communication (Linux native CAN interface)
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param can_interface CAN interface name (e.g., "can0", "can1")
+   * @return A unique pointer to OmniHand2025 instance
+   */
+  static std::unique_ptr<OmniHand2025> createHandSocketCan(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      const std::string& can_interface = "can0",
+      CommunicationLogOptions log_options = {});
+#endif
+
+#ifndef __APPLE__
+  /**
+   * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param canfd_device_id HCAN device index
+   * @param canfd_channel_id CAN channel index (default 0)
+   * @return A unique pointer to OmniHand2025 instance
+   */
+  static std::unique_ptr<OmniHand2025> createHandByHcan(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      uint8_t canfd_device_id,
+      uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  /**
+   * @brief Factory method - HCAN USB CANFD communication (by serial number)
+   * @param hand_type Hand type (left/right)
+   * @param hand_device_id 0 uses protocol defaults (standard=1, private=9); nonzero initializes both target IDs.
+   * @param hcan_serial_number HCAN device serial number (supports partial matching)
+   * @param canfd_channel_id CAN channel index (default 0)
+   * @return A unique pointer to OmniHand2025 instance, or nullptr if device not found
+   */
+  static std::unique_ptr<OmniHand2025> createHandByHcan(
+      HandType hand_type,
+      uint8_t hand_device_id,
+      const std::string& hcan_serial_number,
+      uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+#endif
+
+
+  int GetHandDeviceIdByBroadcast() override;
+
+  const std::vector<Finger>& GetSensorOrder() const override;
+
+  /**
+   * @brief Gets tactile sensor data for the specified process, such as downsampled data.
+   * @param finger Finger/palm enum value
+   * @return Tactile sensor data vector
+   */
+  virtual std::vector<uint8_t> GetTactileSensorData(Finger finger) const = 0;
+
+  /**
+   * @brief Gets all 1D tactile sensor data for the specified process, such as downsampled data.
+   * @return Vector of tactile sensor data vector
+   */
+  virtual std::vector<TactileSensorData> GetAllTactileSensorData() const = 0;
+
+  // ============ Joint Naming ============
+  /**
+   * @brief Returns the 10 active joint names of O10 in motor-index order.
+   * @note Order MUST match the OmnihandActiveJoint enum used by the kinematics
+   *       solver and SetAllJointMotorPosi / GetAllJointMotorPosi. Names are
+   *       prefixed with "L_"/"R_" to match the URDF
+   */
+  std::vector<std::string> GetJointNames() const override {
+    const std::string p = hand_type_ == HandType::LEFT ? "L_" : "R_";
+    return {
+      p + "thumb_roll_joint",
+      p + "thumb_abad_joint",
+      p + "thumb_mcp_joint",
+      p + "index_abad_joint",
+      p + "index_pip_joint",
+      p + "middle_pip_joint",
+      p + "ring_abad_joint",
+      p + "ring_pip_joint",
+      p + "pinky_abad_joint",
+      p + "pinky_pip_joint",
+    };
+  }
+
+  uint8_t GetNumOfJointMotors() const override {
+    return kDegreesOfActiveFreedom;
+  }
+
+  uint8_t GetDoA() const override {
+    return kDegreesOfActiveFreedom;
+  }
+
+  uint8_t GetDoP() const override {
+    return kDegreesOfPassiveFreedom;
+  }
+
+  std::vector<double> GetAllJointAnglesFromMotorPositions(
+      const std::vector<int16_t>& motor_positions) const override;
+
+  std::vector<double> ConvertActiveJointAngles(
+      const std::vector<double>& angles, HandType source_hand,
+      HandType target_hand) const override;
+
+  std::vector<int16_t> ConvertJointMotorPositions(
+      const std::vector<int16_t>& positions, HandType source_hand,
+      HandType target_hand) const override;
+
+  static constexpr Int16Bound GetMinMaxMotorPosition(uint8_t joint_motor_index) {
+    (void)joint_motor_index;
+    return o10::OmniHand2025Solver::GetMotorPositionRange();
+  }
+
+  static FloatBound GetMinMaxJointAngle(uint8_t joint_motor_index, HandType hand_type) {
+    return o10::OmniHand2025Solver::GetJointAngleRange(joint_motor_index - 1, hand_type == HandType::LEFT);
+  }
+
+  static constexpr Int16Bound GetMinMaxActualMotorPosition(uint8_t joint_motor_index) {
+    if (joint_motor_index <= 0 || joint_motor_index > kDegreesOfActiveFreedom) return {0, 0};
+    if (joint_motor_index == o10::ActiveJointIndexAbAd + 1 ||
+        joint_motor_index == o10::ActiveJointRingAbAd + 1 ||
+        joint_motor_index == o10::ActiveJointPinkyAbAd + 1) {
+      return kActualSideMotorPositionBound;
+    }
+    return kActualMotorPositionBound;
+  }
+
+  static constexpr Int16Range GetMinMaxDefaultMixCtrlVelocity(uint8_t joint_motor_index) {
+    if (joint_motor_index <= 0 || joint_motor_index > kDegreesOfActiveFreedom) return {0, 0, 0};
+    return kMixCtrlVelocityRange;
+  }
+
+  static constexpr Int16Range GetMinMaxDefaultMixCtrlTorque(uint8_t joint_motor_index) {
+    if (joint_motor_index <= 0 || joint_motor_index > kDegreesOfActiveFreedom) return {0, 0, 0};
+    return kMixCtrlTorqueRange;
+  }
+
+  // ============ Gesture Control ============
+  /**
+   * @brief Sets the hand to a predefined gesture (typed API).
+   */
+  std::vector<int16_t> SetHandGesture(o10::OmniHand2025Gesture gesture);
+
+  std::vector<int16_t> GetHandGesture(o10::OmniHand2025Gesture gesture);
+
+  /**
+   * @brief Same gestures as o10::OmniHand2025Gesture: 0 = PAPER … 16 = CLASPING;
+   *        17 = RESET (all active joints zero). Default 1 = FIST1.
+   */
+  std::vector<int16_t> SetHandGesture(int gesture_num = 1) override;
+
+  /**
+   * @brief Returns motor positions for a gesture without sending to device.
+   */
+  std::vector<int16_t> GetHandGesture(int gesture_num) override;
+
+ protected:
+  OmniHand2025() = default;
+  explicit OmniHand2025(std::shared_ptr<DeviceContext> context)
+      : OmniHand(std::move(context)) {}
+
+  /**
+   * @brief Initialize base class members and kinematics solver
+   * @param device_id Device ID
+   * @param hand_type Hand type (left/right)
+   * @note This method automatically initializes the kinematics solver after calling base class Reset()
+   * @note Product type is fixed to ProductType::OMNIHAND_2025 for this class
+   */
+  void Reset(unsigned char device_id, HandType hand_type) {
+    OmniHand::Reset(ProductType::OMNIHAND_2025, device_id, hand_type);
+    // Automatically initialize kinematics solver
+    kinematics_solver_ = std::make_unique<o10::OmniHand2025Solver>(device_context_, hand_type_ == HandType::LEFT);
+  }
+
+  void OnHandTypeChanged() override {
+    kinematics_solver_ = std::make_unique<o10::OmniHand2025Solver>(device_context_, hand_type_ == HandType::LEFT);
+  }
+
+  virtual uint8_t GetDefaultNonPrivateHandDeviceId() const = 0;
+
+  virtual uint16_t GetDefaultPrivateHandDeviceId() const = 0;
+
+  /**
+   * @brief Kinematics solver for OmniHand 2025 (O10)
+   */
+  std::unique_ptr<o10::OmniHand2025Solver> kinematics_solver_;
+  static constexpr Int16Bound kActualMotorPositionBound = {0, 4095};
+  static constexpr Int16Bound kActualSideMotorPositionBound = {0, 1023}; // 4, 7 ,9
+  static constexpr Int16Range kMixCtrlVelocityRange = {0, 23767, 8000}; // unit: rpm
+  static constexpr Int16Range kMixCtrlTorqueRange = {0, 1000, 300}; // unit: mA
+};
+
+}  // namespace omnihand
+}  // namespace agilink
+
+#endif  // AGILINK_OMNIHAND_2025_H
