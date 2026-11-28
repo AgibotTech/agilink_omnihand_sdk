@@ -155,7 +155,6 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       CommunicationLogOptions log_options = {});
 #endif
 
-#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type (left/right)
@@ -185,7 +184,6 @@ class AGIBOT_EXPORT OmniHand2025 : public OmniHand, public IO10TactileSensor1D{
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
-#endif
 
 
   int GetHandDeviceIdByBroadcast() override;
