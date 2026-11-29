@@ -55,7 +55,9 @@
     <string name="disconnected">Disconnected</string>
     <string name="serial_protocol">Protocol</string>
     <string name="system_log">System log</string>
+    <string name="log_communication">Traffic</string>
     <string name="copy">Copy</string>
+    <string name="log_copied">Logs copied</string>
     <string name="clear">Clear</string>
     <string name="log_empty">No logs.</string>
     <string-array name="device_info_labels">

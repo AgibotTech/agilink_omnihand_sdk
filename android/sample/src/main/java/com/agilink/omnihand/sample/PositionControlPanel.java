@@ -303,7 +303,7 @@ final class PositionControlPanel {
         row.setPadding(dp(8), 0, dp(8), 0);
         row.setBackground(context.getDrawable(R.drawable.surface));
         TextView label = new TextView(context);
-        label.setTextSize(11);
+        label.setTextSize(12);
         label.setTextColor(context.getColor(R.color.ink));
         label.setSingleLine(true);
         label.setText(context.getString(R.string.axis_name, axis + 1));
@@ -558,7 +558,7 @@ final class PositionControlPanel {
     short[] positions = targets.snapshot();
     EditText name = new EditText(context);
     name.setSingleLine(true);
-    name.setTextSize(14);
+    name.setTextSize(12);
     name.setTextColor(context.getColor(R.color.ink));
     name.setFilters(new InputFilter[] {new InputFilter.LengthFilter(60)});
     name.setHint(R.string.action_name);
@@ -570,9 +570,14 @@ final class PositionControlPanel {
         name,
         new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    TextView title = new TextView(context);
+    title.setText(R.string.save_action);
+    title.setTextSize(12);
+    title.setTextColor(context.getColor(R.color.ink));
+    title.setPadding(dp(20), dp(20), dp(20), dp(8));
     AlertDialog dialog =
         new AlertDialog.Builder(context)
-            .setTitle(R.string.save_action)
+            .setCustomTitle(title)
             .setView(container)
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.save_action, null)
@@ -612,6 +617,8 @@ final class PositionControlPanel {
                       }
                     }));
     dialog.show();
+    dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextSize(12);
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextSize(12);
   }
 
   private void executeAction() {

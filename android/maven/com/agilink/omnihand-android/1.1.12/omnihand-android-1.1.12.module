@@ -26,11 +26,11 @@
         {
           "name": "omnihand-android-1.1.12.aar",
           "url": "omnihand-android-1.1.12.aar",
-          "size": 1028417,
-          "sha512": "95c21f539ab2c21c32179c10f1322b4ac0258715dbfb3b44c31d296c2d0cad5c37604f795291179454bf5caec7326624f74e764fb7002235be4c5e80d7a89227",
-          "sha256": "5062da79b54d235321aa84dfaf5ed54d7a12e6648b6f0f4656610b35ea0b55f5",
-          "sha1": "dc0b89084cd6fb058a25fa41edd015b2bbb1565a",
-          "md5": "c0978a2ae418029ce23a44110d2d893b"
+          "size": 1000757,
+          "sha512": "aea13b054776d1007d25e7904437bb734b562d74b51f60a08ac4ec017dbc68e1e955ff96fedbd68250574b5dc969fd4108a6e62822cd241370dbd4552e643923",
+          "sha256": "fad9e5eb614ab2cadf9520c473a465c16cfff454cf4643ee6fa2b2deb7074a49",
+          "sha1": "7ec7acd9af83db95d3ab24c240758d86759fc85e",
+          "md5": "483989dd83837669a3e5d186315d9caf"
         }
       ]
     },
@@ -42,24 +42,15 @@
         "org.gradle.libraryelements": "aar",
         "org.gradle.usage": "java-runtime"
       },
-      "dependencies": [
-        {
-          "group": "org.jetbrains.kotlin",
-          "module": "kotlin-stdlib",
-          "version": {
-            "requires": "2.3.20"
-          }
-        }
-      ],
       "files": [
         {
           "name": "omnihand-android-1.1.12.aar",
           "url": "omnihand-android-1.1.12.aar",
-          "size": 1028417,
-          "sha512": "95c21f539ab2c21c32179c10f1322b4ac0258715dbfb3b44c31d296c2d0cad5c37604f795291179454bf5caec7326624f74e764fb7002235be4c5e80d7a89227",
-          "sha256": "5062da79b54d235321aa84dfaf5ed54d7a12e6648b6f0f4656610b35ea0b55f5",
-          "sha1": "dc0b89084cd6fb058a25fa41edd015b2bbb1565a",
-          "md5": "c0978a2ae418029ce23a44110d2d893b"
+          "size": 1000757,
+          "sha512": "aea13b054776d1007d25e7904437bb734b562d74b51f60a08ac4ec017dbc68e1e955ff96fedbd68250574b5dc969fd4108a6e62822cd241370dbd4552e643923",
+          "sha256": "fad9e5eb614ab2cadf9520c473a465c16cfff454cf4643ee6fa2b2deb7074a49",
+          "sha1": "7ec7acd9af83db95d3ab24c240758d86759fc85e",
+          "md5": "483989dd83837669a3e5d186315d9caf"
         }
       ]
     },
@@ -75,11 +66,11 @@
         {
           "name": "omnihand-android-1.1.12-sources.jar",
           "url": "omnihand-android-1.1.12-sources.jar",
-          "size": 13679,
-          "sha512": "2db787d2994742aec860a91f3af5d952f04609dc4ddf85711b303114e240667c969ba2b4fd10eed50494c53de3bc299c0d8f12842f6878294f4960059188891a",
-          "sha256": "4f8db1d63830174cd88a58e330cb0753f4cd6d9b2c4ff89be7c0d05ffac078ff",
-          "sha1": "5811d1df698d2fd22db88bf5e866f90797453e91",
-          "md5": "6fb1bda12371cd60289fd88b72dd340f"
+          "size": 13586,
+          "sha512": "1eb4278f82600939774b73ce88a97c23cc0671617c90a290bad6a407e7acfe86791d6e4abde46372bbc6ab3d747abe45c797be0799e263296dbef7d8afbd2e03",
+          "sha256": "3d2ffc6f5bc7d88b1e640b40c01082092b6fe3331fff6be9375350305ec93a37",
+          "sha1": "0eb9787c6b9e3b6d6ec01efedd020640790abe98",
+          "md5": "de4799612c5cea7550d1a50dc4426930"
         }
       ]
     }

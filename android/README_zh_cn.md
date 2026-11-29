@@ -31,17 +31,16 @@ H3UM、OP3、OP1；串口支持范围见下表。
 
 ## 通信依赖是否需要另外提供
 
-- **HCAN 厂商的 Java/Kotlin 类已全部包含在 AAR 中**，不要再添加
-  `libcanbus-release.aar`，否则会产生重复类。
+- **HCANFD Mini-I／Mini-II 使用 SDK 自己的 USB 后端**。C++ 负责 HCAN
+  协议、初始化和帧解析，Java 负责 Android USB 资源与原始读写。
+  不需要厂商的 `libcanbus-release.aar` 或 Kotlin 运行库。
 - **USB 串口驱动也已包含**，使用 `usb-serial-for-android` 3.9.0，支持其默认
   探测表中的 CDC ACM、FTDI、CP210x、CH34x、PL2303 等设备，无需另外添加该库。
   MIT 许可证随 AAR 保存在 `assets/licenses/usb-serial-for-android.txt`。
 - AAR 已包含 `libomnihand_android.so`、`libomnihand.so`、`libagilink_logger.so`
   和 `libc++_shared.so`，无需自行复制这些原生库。
-- **Kotlin 运行库是外部依赖**：直接添加 AAR 时，需要声明
-  `org.jetbrains.kotlin:kotlin-stdlib:2.3.20`；通过本包的 Maven 仓库接入时自动声明。
-  应用代码可以全部用 Java，无需 Kotlin 编译插件。
-- 示例 APK 已包含运行所需的 SDK、HCAN 类和 Kotlin 运行库，可以直接安装。
+- 示例 APK 已包含全部 SDK 运行依赖，可以直接安装；无需额外添加 HCAN AAR、
+  Kotlin 运行库或 USB 串口库。
 
 通信后端通过系统 USB Host 接口访问设备。Android 设备需要支持
 USB Host / OTG，并为应用授予该 USB 设备的访问权限。
@@ -89,7 +88,8 @@ OmniPicker 2025 使用 0–100% 开度，通过现有 `controlOp1` 发送，其�
 
 系统日志集中记录收发明细、SDK 警告／错误及应用异常，最多保留 200 条／65536 个字符。
 页面不重复标签标题和产品／左右手，也不显示“手势已发送”等常规成功提示。
-示例连接后默认启用 `showDataDetails(true)`，记录 CAN ID／串口、SND／RCV、十六进制数据及 SDK 事件时间。
+系统日志旁的“通讯”按钮默认关闭，开启后记录 CAN ID／串口、SND／RCV、十六进制数据及 SDK 事件时间。
+开关状态在重连、重启应用及切换语言／主题后保留。关闭后停止新增收发明细，已有日志保留，警告和异常始终记录。
 示例请求间隔为 5 ms，接收超时为 250 ms；发送超时与 Toolbox 一致，HCAN 为 100 ms，串口为 20 ms。
 应用可用 `OmniHand.setLogListener(...)` 接收 SDK 日志；回调运行在日志线程，
 需要投递 UI 更新，不要在其中调用设备方法。
@@ -167,7 +167,6 @@ android {
 
 dependencies {
     implementation files('libs/omnihand-android-1.1.12.aar')
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.3.20'
 }
 ```
 
@@ -222,9 +221,8 @@ dependencies {
 }
 ```
 
-此时由 Maven 元数据引入 Kotlin 运行库，不再单独添加 SDK AAR 或 HCAN AAR。
-其它 Android / Java 11 配置与前面相同。`maven/` 提供 OmniHand 构件和依赖声明；
-Kotlin 运行库首次解析需要访问 Maven Central，或已存在于 Gradle 缓存中。
+采用 Maven 接入后不再单独添加 SDK AAR。其它 Android / Java 11 配置与前面相同。
+不需要厂商 HCAN AAR 或 Kotlin 运行库。
 
 ## Java 调用顺序
 
@@ -280,6 +278,10 @@ private void readPositionsOnWorker(OmniHand.ScannedDevice device) {
 `permissionGranted` 是扫描时快照，授权后通过 `UsbManager` 再检查。
 设备拔出后应关闭连接，重新插入后重新扫描并选择；HCAN 扫描结果在新一轮枚举后失效，
 避免旧索引指向另一台适配器。全部 HCAN 通道关闭后才刷新其枚举映射。
+HCAN 先按 VID/PID `A8FA:8598` 和经过验证的 Mini-I／Mini-II 接口、端点布局识别，
+再单独排序编号；Hub、USB 串口和其它 USB 设备不会占用 HCAN 索引。
+扫描不打开设备，也不请求权限。连接时进一步核对控制器时钟和型号。
+连接失败会释放本次 USB 接口，最后一个通道关闭时释放物理句柄；控制指令不会自动重发。
 原有 `scanHcan` / `openHcan`、`scanSerial` / `openSerial` 仍可单独使用。
 
 连接后在工作线程调用 `hand.setHandType(OmniHand.Hand.LEFT)` 或 `RIGHT`，可更新
@@ -378,8 +380,6 @@ USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验�
 
 | 现象 | 检查项 |
 | --- | --- |
-| 找不到 `kotlin.*` 类 | 直接 AAR 接入需声明 `kotlin-stdlib:2.3.20` |
-| 出现重复 HCAN 类 | 移除另外引入的 `libcanbus-release.aar` 或其 JAR |
 | 出现重复 USB 串口类 | 移除额外添加的 `usb-serial-for-android` 依赖 |
 | `UnsatisfiedLinkError` | 确认发布包 ABI 与手机／模拟器一致，未排除上述原生库 |
 | 扫描不到 HCAN | 检查 USB Host / OTG、线缆、供电和适配器连接 |

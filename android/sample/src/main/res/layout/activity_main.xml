@@ -84,7 +84,7 @@
                             android:background="@drawable/refresh_button"
                             android:backgroundTint="@null"
                             android:src="@drawable/ic_refresh"
-                            android:tint="@color/control_tint"
+                            android:tint="@color/button_text"
                             android:padding="11dp"
                             android:scaleType="centerInside"
                             android:contentDescription="@string/scan_devices" />
@@ -108,7 +108,6 @@
                                 style="@style/Caption"
                                 android:paddingStart="8dp"
                                 android:paddingEnd="4dp"
-                                android:textSize="13sp"
                                 android:singleLine="true"
                                 android:text="@string/serial_protocol" />
                             <Spinner
@@ -162,7 +161,7 @@
                     android:drawableEnd="@drawable/ic_dropdown"
                     android:drawableTint="@color/control_tint"
                     android:paddingHorizontal="8dp"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textColor="@color/control_text"
                     android:textColorHint="@color/control_tint"
                     android:singleLine="true"
@@ -250,7 +249,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/language"
-                            android:textSize="13sp"
+                            android:textSize="12sp"
                             android:textColor="@color/ink" />
                         <Button
                             android:id="@+id/language_zh"
@@ -274,15 +273,19 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/appearance"
-                            android:textSize="13sp"
+                            android:textSize="12sp"
                             android:textColor="@color/ink" />
                         <Button
                             android:id="@+id/theme_light"
                             style="@style/Segment"
+                            android:backgroundTint="#F2F2F7"
+                            android:textColor="@color/theme_light_text"
                             android:text="@string/light" />
                         <Button
                             android:id="@+id/theme_dark"
                             style="@style/Segment"
+                            android:backgroundTint="#2C2C2E"
+                            android:textColor="@color/theme_dark_text"
                             android:text="@string/dark" />
                     </LinearLayout>
                 </LinearLayout>
@@ -301,6 +304,11 @@
                             android:layout_width="0dp"
                             android:layout_weight="1"
                             android:text="@string/system_log" />
+                        <Button
+                            android:id="@+id/communication_log"
+                            style="@style/CompactButton"
+                            android:textColor="@color/navigation_text"
+                            android:text="@string/log_communication" />
                         <Button
                             android:id="@+id/copy_log"
                             style="@style/CompactButton"

@@ -33,8 +33,9 @@ the matching ABI.
 
 ## Included communication dependencies
 
-- **All vendor HCAN Java/Kotlin classes are embedded in the AAR.** Do not add
-  `libcanbus-release.aar` separately: it would duplicate these classes.
+- **HCANFD Mini-I / Mini-II use the SDK's direct USB backend.** C++ handles
+  HCAN framing and initialization; Java handles Android USB ownership and raw I/O.
+  The vendor `libcanbus-release.aar` and Kotlin runtime are not required.
 - **USB serial drivers are embedded too**, using `usb-serial-for-android` 3.9.0.
   Its default probe table supports CDC ACM, FTDI, CP210x, CH34x, PL2303 and other
   supported devices. Do not add a second copy of that library. Its MIT license
@@ -42,16 +43,20 @@ the matching ABI.
 - The AAR includes `libomnihand_android.so`, `libomnihand.so`,
   `libagilink_logger.so` and `libc++_shared.so`. No manual native library copy is
   required.
-- **The Kotlin runtime is an external dependency.** Direct AAR integration must
-  declare `org.jetbrains.kotlin:kotlin-stdlib:2.3.20`. Maven integration declares
-  it automatically. Your application can use Java throughout; no Kotlin compiler
-  plugin is required.
-- The sample APK already contains the SDK, HCAN classes and runtime dependencies.
+- The sample APK already includes all SDK runtime dependencies. No vendor HCAN
+  AAR, Kotlin runtime or extra USB serial dependency is needed.
 
 Device access uses Android USB Host APIs. The Android device must support USB Host
 / OTG, and the application needs permission to access the selected USB device.
 USB-to-RS485 adapters must switch transmit/receive direction automatically;
 the SDK does not drive RTS for manual direction control.
+
+HCAN detection checks VID/PID `A8FA:8598` and verified Mini-I / Mini-II
+interface/endpoint layouts before assigning HCAN-only indices. Hubs and serial
+adapters cannot shift these indices. Scanning opens no device and requests no
+permission. Opening also checks the controller clock and model. Failed startup
+releases the claimed interface; closing the final channel releases the physical
+USB handle. Control commands are never automatically replayed.
 
 ## Try the sample APK
 
@@ -105,9 +110,11 @@ as the C++ presets. It has no read-only position query, so entering the page sen
 its actual position is updated only from replies to explicit control commands.
 
 Pages omit repeated tab titles and product/hand labels. Gestures shows only cards.
-Settings includes a system log with Copy/Clear for communication details, SDK warnings/errors and app
-exceptions, bounded to 200 entries / 65536 characters. The sample enables `showDataDetails(true)`
-after connecting to log CAN IDs / serial ports, SND/RCV, hex data and SDK event timestamps.
+Settings includes a system log with Traffic/Copy/Clear for communication details, SDK warnings/errors
+and app exceptions, bounded to 200 entries / 65536 characters. Traffic is off by default; enable it
+to log CAN IDs / serial ports, SND/RCV, hex data and SDK event timestamps. The selection is retained
+across reconnects, app restarts and language/theme changes. Disabling Traffic stops new frame details;
+existing entries and warning/error logging are retained.
 Its request interval is 5 ms and receive timeout is 250 ms. Send timeouts match Toolbox:
 100 ms for HCAN and 20 ms for serial. Applications can use
 `OmniHand.setLogListener(...)`; this runs on the logging thread, so post UI updates
@@ -200,7 +207,6 @@ android {
 
 dependencies {
     implementation files('libs/omnihand-android-1.1.12.aar')
-    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.3.20'
 }
 ```
 
@@ -260,11 +266,9 @@ dependencies {
 }
 ```
 
-Maven metadata declares the Kotlin runtime, so add neither the standalone SDK
-AAR nor the vendor HCAN AAR. Apply the same Android / Java 11 configuration as
-above. The local repository contains OmniHand artifacts and dependency
-metadata; resolving the Kotlin runtime initially requires Maven Central access
-or a populated Gradle cache.
+Use this Maven dependency instead of adding the standalone SDK AAR. Apply the
+same Android / Java 11 configuration as above. No vendor HCAN AAR or Kotlin
+runtime dependency is required.
 
 ## Java lifecycle
 
@@ -438,8 +442,6 @@ the product and firmware.
 
 | Symptom | Check |
 | --- | --- |
-| Missing `kotlin.*` class | Direct AAR integration needs `kotlin-stdlib:2.3.20` |
-| Duplicate HCAN classes | Remove a separately included `libcanbus-release.aar` or vendor JAR |
 | Duplicate USB serial classes | Remove a separately included `usb-serial-for-android` dependency |
 | `UnsatisfiedLinkError` | Match the phone/emulator ABI and include all packaged native libraries |
 | No HCAN found | Check USB Host / OTG, cables, power and adapter connection |

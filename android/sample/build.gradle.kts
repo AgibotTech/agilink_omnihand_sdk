@@ -36,6 +36,5 @@ dependencies {
         val sdkAar = file("libs/omnihand-android-$sdkVersion.aar")
         require(sdkAar.isFile) { "Missing OmniHand SDK: $sdkAar" }
         implementation(files(sdkAar))
-        implementation("org.jetbrains.kotlin:kotlin-stdlib:2.3.20")
     }
 }

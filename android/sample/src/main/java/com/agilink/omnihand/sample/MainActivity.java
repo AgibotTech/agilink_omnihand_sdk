@@ -34,6 +34,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 import com.agilink.omnihand.OmniHand;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -79,6 +80,7 @@ public final class MainActivity extends Activity {
   private LinearLayout deviceInfo;
   private TextView logView;
   private final SystemLog systemLog = new SystemLog();
+  private volatile boolean communicationLogging;
   private GridLayout gestureGrid;
   private ImageButton scanButton;
   private Button connectButton;
@@ -127,6 +129,7 @@ public final class MainActivity extends Activity {
             "dark",
             (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES);
+    communicationLogging = preferences.getBoolean("communication_logging", false);
     buildInterface();
     OmniHand.setLogListener(message -> appendLog("SDK", message));
 
@@ -179,6 +182,20 @@ public final class MainActivity extends Activity {
     connectButton = findViewById(R.id.connect);
     positionControls.attach(uiContext, findViewById(R.id.control_page));
     logView = findViewById(R.id.system_log);
+    Button communicationButton = findViewById(R.id.communication_log);
+    communicationButton.setSelected(communicationLogging);
+    communicationButton.setOnClickListener(
+        view -> {
+          communicationLogging = !communicationLogging;
+          view.setSelected(communicationLogging);
+          preferences.edit().putBoolean("communication_logging", communicationLogging).apply();
+          submit(
+              () -> {
+                if (hand != null) {
+                  hand.showDataDetails(communicationLogging);
+                }
+              });
+        });
     findViewById(R.id.clear_log)
         .setOnClickListener(
             view -> {
@@ -191,6 +208,7 @@ public final class MainActivity extends Activity {
               ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
               clipboard.setPrimaryClip(
                   ClipData.newPlainText(text(R.string.system_log), systemLog.text()));
+              Toast.makeText(uiContext, R.string.log_copied, Toast.LENGTH_SHORT).show();
             });
     tactileAxis = findViewById(R.id.tactile_axis);
     choices(tactileAxis, new String[] {"Z", "X", "Y", "|XYZ|"}, axisIndex);
@@ -441,7 +459,7 @@ public final class MainActivity extends Activity {
             candidate.setFrameRecvTimeout(250);
             candidate.setFrameSendTimeout(
                 request.device.transport == OmniHand.Transport.HCAN ? 100 : 20);
-            candidate.showDataDetails(true);
+            candidate.showDataDetails(communicationLogging);
             int[] ids = readDeviceIds(candidate, request.product);
             OmniHand.VendorInfo information = readDeviceInformation(candidate);
             // Firmware discovery can update the SDK's side; retain the user's selection.
@@ -658,7 +676,7 @@ public final class MainActivity extends Activity {
     for (GestureCatalog.Gesture gesture : gestures) {
       Button card = new Button(uiContext);
       card.setText(gesture.icon + "\n" + gesture.name);
-      card.setTextSize(13);
+      card.setTextSize(12);
       card.setAllCaps(false);
       card.setMinHeight(0);
       card.setMinimumHeight(0);
@@ -706,19 +724,20 @@ public final class MainActivity extends Activity {
     connectButton.setEnabled(idle && (connected || selected != null));
     connectButton.setText(text(connected ? R.string.disconnect : R.string.connect));
     connectButton.setTextColor(
-        uiContext.getColorStateList(connected ? R.color.disconnect_text : R.color.action_text));
+        uiContext.getColorStateList(connected ? R.color.disconnect_text : R.color.button_text));
     connectButton.setBackground(
         new RippleDrawable(
             uiContext.getColorStateList(R.color.ripple),
             rounded(
                 !connectButton.isEnabled()
                     ? R.color.disabled_surface
-                    : connected ? R.color.danger_soft : R.color.accent_soft),
+                    : connected ? R.color.disconnect_fill : R.color.button_fill),
             null));
     TextView state = findViewById(R.id.connection_state);
     state.setText(text(connected ? R.string.connected : R.string.disconnected));
-    state.setTextColor(uiContext.getColor(connected ? R.color.connected : R.color.secondary));
-    state.setBackground(rounded(connected ? R.color.connected_soft : R.color.surface));
+    state.setTextColor(
+        uiContext.getColor(connected ? R.color.connected_status_text : R.color.secondary));
+    state.setBackground(rounded(connected ? R.color.connected_status_fill : R.color.surface));
     gestureHint.setText(text(R.string.no_gestures));
     gestureHint.setVisibility(gestureButtons.isEmpty() ? View.VISIBLE : View.GONE);
     for (Button card : gestureButtons) {

@@ -43,7 +43,7 @@ final class TactileView extends View {
   TactileView(Context context) {
     super(context);
     density = getResources().getDisplayMetrics().density;
-    fontSize = 11 * getResources().getDisplayMetrics().scaledDensity;
+    fontSize = 12 * getResources().getDisplayMetrics().scaledDensity;
     surface = context.getColor(R.color.surface);
     border = context.getColor(R.color.control_border);
     ink = context.getColor(R.color.ink);
