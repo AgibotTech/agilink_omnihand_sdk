@@ -11,6 +11,10 @@ import javax.microedition.khronos.opengles.GL10;
 
 /** An on-demand renderer with static mesh buffers and articulated URDF transforms. */
 final class VisionHandRenderer implements GLSurfaceView.Renderer {
+  private static final float DEFAULT_YAW = (float) Math.atan2(-0.8, 4);
+  private static final float DEFAULT_PITCH = (float) Math.atan2(0.4, Math.hypot(4, 0.8));
+  private static final float CAMERA_DISTANCE = (float) Math.sqrt(16.8);
+  private static final float MAX_PITCH = (float) Math.toRadians(85);
   private static final String VERTEX_SHADER =
       "uniform mat4 uClip; uniform mat4 uWorld;"
           + "attribute vec3 aPosition; attribute vec3 aNormal; varying mediump vec3 vNormal;"
@@ -31,6 +35,7 @@ final class VisionHandRenderer implements GLSurfaceView.Renderer {
   private final BiConsumer<String, Throwable> logger;
   private volatile VisionHandAsset asset;
   private volatile double[] angles = new double[0];
+  private volatile float[] cameraAngles = {DEFAULT_YAW, DEFAULT_PITCH};
   private float aspect = 1;
   private int program;
   private int positionLocation;
@@ -49,6 +54,19 @@ final class VisionHandRenderer implements GLSurfaceView.Renderer {
 
   void setModel(VisionHandAsset asset) {
     this.asset = asset;
+  }
+
+  void rotateCamera(float yaw, float pitch) {
+    float[] previous = cameraAngles;
+    cameraAngles =
+        new float[] {
+          (float) Math.IEEEremainder(previous[0] + yaw, 2 * Math.PI),
+          Math.max(-MAX_PITCH, Math.min(MAX_PITCH, previous[1] + pitch))
+        };
+  }
+
+  void resetCamera() {
+    cameraAngles = new float[] {DEFAULT_YAW, DEFAULT_PITCH};
   }
 
   boolean setAngles(double[] values) {
@@ -138,12 +156,15 @@ final class VisionHandRenderer implements GLSurfaceView.Renderer {
         radius,
         radius * 8);
     float[] center = model.center;
+    float[] orbit = cameraAngles;
+    float distance = radius * CAMERA_DISTANCE;
+    float horizontal = distance * (float) Math.cos(orbit[1]);
     Matrix.setLookAtM(
         camera,
         0,
-        center[0] + radius * 4,
-        center[1] - radius * 0.8f,
-        center[2] + radius * 0.4f,
+        center[0] + horizontal * (float) Math.cos(orbit[0]),
+        center[1] + horizontal * (float) Math.sin(orbit[0]),
+        center[2] + distance * (float) Math.sin(orbit[1]),
         center[0],
         center[1],
         center[2],

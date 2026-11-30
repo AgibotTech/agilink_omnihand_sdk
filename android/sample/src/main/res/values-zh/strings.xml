@@ -34,7 +34,7 @@
         <item>掌心</item>
         <item>手背</item>
     </string-array>
-    <string name="tab_connection">连接</string>
+    <string name="tab_log">日志</string>
     <string name="tab_gestures">手势</string>
     <string name="tab_settings">设置</string>
     <string name="product">产品</string>

@@ -37,13 +37,65 @@
         android:layout_height="0dp"
         android:layout_weight="1">
         <ScrollView
-            android:id="@+id/connection_page"
+            android:id="@+id/settings_page"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
             android:clipToPadding="false">
             <LinearLayout style="@style/Page">
                 <LinearLayout style="@style/Group">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/language"
+                            android:textSize="12sp"
+                            android:textColor="@color/ink" />
+                        <Button
+                            android:id="@+id/language_zh"
+                            style="@style/Segment"
+                            android:text="中文" />
+                        <Button
+                            android:id="@+id/language_en"
+                            style="@style/Segment"
+                            android:text="English" />
+                    </LinearLayout>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:background="@color/separator" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="56dp"
+                        android:gravity="center_vertical">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/appearance"
+                            android:textSize="12sp"
+                            android:textColor="@color/ink" />
+                        <Button
+                            android:id="@+id/theme_light"
+                            style="@style/Segment"
+                            android:backgroundTint="#F2F2F7"
+                            android:textColor="@color/theme_light_text"
+                            android:text="@string/light" />
+                        <Button
+                            android:id="@+id/theme_dark"
+                            style="@style/Segment"
+                            android:backgroundTint="#2C2C2E"
+                            android:textColor="@color/theme_dark_text"
+                            android:text="@string/dark" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    style="@style/Group"
+                    android:layout_marginTop="14dp">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="44dp"
@@ -234,67 +286,16 @@
         </LinearLayout>
         <include layout="@layout/vision_page" />
         <LinearLayout
-            android:id="@+id/settings_page"
+            android:id="@+id/log_page"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical"
             android:padding="16dp"
             android:visibility="gone">
-                <LinearLayout style="@style/Group">
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:gravity="center_vertical">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/language"
-                            android:textSize="12sp"
-                            android:textColor="@color/ink" />
-                        <Button
-                            android:id="@+id/language_zh"
-                            style="@style/Segment"
-                            android:text="中文" />
-                        <Button
-                            android:id="@+id/language_en"
-                            style="@style/Segment"
-                            android:text="English" />
-                    </LinearLayout>
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="0.5dp"
-                        android:background="@color/separator" />
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="56dp"
-                        android:gravity="center_vertical">
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/appearance"
-                            android:textSize="12sp"
-                            android:textColor="@color/ink" />
-                        <Button
-                            android:id="@+id/theme_light"
-                            style="@style/Segment"
-                            android:backgroundTint="#F2F2F7"
-                            android:textColor="@color/theme_light_text"
-                            android:text="@string/light" />
-                        <Button
-                            android:id="@+id/theme_dark"
-                            style="@style/Segment"
-                            android:backgroundTint="#2C2C2E"
-                            android:textColor="@color/theme_dark_text"
-                            android:text="@string/dark" />
-                    </LinearLayout>
-                </LinearLayout>
                 <LinearLayout
                     style="@style/Group"
                     android:layout_height="0dp"
                     android:layout_weight="1"
-                    android:layout_marginTop="14dp"
                     android:paddingBottom="12dp">
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -345,11 +346,11 @@
         android:layout_height="wrap_content"
         android:background="@color/surface">
         <LinearLayout
-            android:id="@+id/nav_connection"
+            android:id="@+id/nav_settings"
             style="@style/NavigationItem"
-            android:contentDescription="@string/tab_connection">
-            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_connection"/>
-            <TextView style="@style/NavigationLabel" android:text="@string/tab_connection"/>
+            android:contentDescription="@string/tab_settings">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_settings"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_settings"/>
         </LinearLayout>
         <LinearLayout
             android:id="@+id/nav_control"
@@ -380,11 +381,11 @@
             <TextView style="@style/NavigationLabel" android:text="@string/tab_vision" />
         </LinearLayout>
         <LinearLayout
-            android:id="@+id/nav_settings"
+            android:id="@+id/nav_log"
             style="@style/NavigationItem"
-            android:contentDescription="@string/tab_settings">
-            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_settings"/>
-            <TextView style="@style/NavigationLabel" android:text="@string/tab_settings"/>
+            android:contentDescription="@string/tab_log">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_log"/>
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_log"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

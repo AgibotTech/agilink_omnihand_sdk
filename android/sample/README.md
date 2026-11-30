@@ -48,8 +48,8 @@ USB 转 RS485 适配器需要自动切换收发方向。USB 串口驱动已包�
 连接代码位于 [MainActivity.java](src/main/java/com/agilink/omnihand/sample/MainActivity.java)，
 手势目录位于 [GestureCatalog.java](src/main/java/com/agilink/omnihand/sample/GestureCatalog.java)。
 
-底部为“连接、控制、手势、触觉、视觉、设置”六个页面。设置可切换中英文及深浅色，保存选择，
-切换时不关闭连接。设置页提供可复制、清空的系统日志，默认记录收发明细、SDK 警告／错误及应用异常，
+底部为“设置、控制、手势、触觉、视觉、日志”六个页面。设置页包含设备连接、设备信息和中英文及深浅色选择，
+切换时不关闭连接。日志页提供可复制、清空的系统日志，默认记录收发明细、SDK 警告／错误及应用异常，
 最多保留 200 条／65536 个字符。页面不重复标签标题和产品／左右手，手势页只显示卡片。
 
 控制页每轴一行：轴号、滑杆、设置数字、实际位置。数字输入后按完成／Enter 发送。
@@ -113,7 +113,7 @@ worker, excluding UI callback delay. Actual processing time can still vary per f
 No additional rendering library or model download is required.
 
 视觉页使用前置相机，预览无需连接设备，保留完整画面并按比例调整预览高度。
-下方只显示置信度、FPS 和耗时。先在连接页选择 OmniHand 2025 或 OmniHand 3 Lite S
+下方只显示置信度、FPS 和耗时。先在设置页选择 OmniHand 2025 或 OmniHand 3 Lite S
 及左右手，允许相机权限。点击“标定”，同一个按钮变为“下一步”，依次采集七个姿态，
 左侧显示当前姿势名称，完成后显示“已标定”，未标定时显示“未标定”。
 标定成功后按型号、左右手及相机保存。已连接且标定完成时，进入视觉页自动跟随；
@@ -156,9 +156,9 @@ Field labels use a secondary color and values use the primary text color. O10/H3
 display their discovered private ID in parentheses.
 Hand side can be changed while connected without reopening or sending motion.
 Compact gesture cards are arranged three per row.
-The app is named OmniHand and uses the AGILINK logo. Its five bottom tabs are
-Connection, Control, Gestures, Tactile and Settings. Settings persists Chinese/English
-and Light/Dark without disconnecting. Settings includes a copyable, clearable
+The app is named OmniHand and uses the AGILINK logo. Its six bottom tabs are
+Settings, Control, Gestures, Tactile, Vision and Log. Settings includes device connection,
+device information and persistent Chinese/English and Light/Dark choices. Log includes a copyable, clearable
 system log for communication details, SDK warnings/errors and app exceptions (200 entries / 65536 characters).
 The sample enables `showDataDetails(true)` after connecting; SDK callbacks use the logging thread.
 The request interval is 5 ms and receive timeout is 250 ms; send timeouts match Toolbox

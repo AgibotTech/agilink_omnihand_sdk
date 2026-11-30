@@ -52,10 +52,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class MainActivity extends Activity implements VisionPanel.Listener {
   private static final String USB_PERMISSION = "com.agilink.omnihand.sample.USB_PERMISSION";
   private static final String PERMISSION_REQUEST_ID = "permission_request_id";
+  private static final int TAB_SETTINGS = 0;
   private static final int TAB_CONTROL = 1;
   private static final int TAB_TACTILE = 3;
   private static final int TAB_VISION = 4;
-  private static final int TAB_SETTINGS = 5;
+  private static final int TAB_LOG = 5;
   private static final int CAMERA_PERMISSION_REQUEST = 100;
   private static final int POLL_INTERVAL_MS = 300;
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -248,12 +249,12 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
     watchSelection(deviceSelector, this::selectDevice);
     watchSelection(products, this::rebuildGestures);
     watchSelection(hands, this::changeHand);
-    findViewById(R.id.nav_connection).setOnClickListener(view -> selectTab(0));
+    findViewById(R.id.nav_settings).setOnClickListener(view -> selectTab(TAB_SETTINGS));
     findViewById(R.id.nav_control).setOnClickListener(view -> selectTab(TAB_CONTROL));
     findViewById(R.id.nav_gestures).setOnClickListener(view -> selectTab(2));
     findViewById(R.id.nav_tactile).setOnClickListener(view -> selectTab(TAB_TACTILE));
     findViewById(R.id.nav_vision).setOnClickListener(view -> selectTab(TAB_VISION));
-    findViewById(R.id.nav_settings).setOnClickListener(view -> selectTab(TAB_SETTINGS));
+    findViewById(R.id.nav_log).setOnClickListener(view -> selectTab(TAB_LOG));
     findViewById(R.id.language_zh).setSelected(language.equals("zh"));
     findViewById(R.id.language_en).setSelected(language.equals("en"));
     findViewById(R.id.theme_light).setSelected(!dark);
@@ -272,24 +273,24 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
 
   private void selectTab(int tab) {
     currentTab = tab;
-    if (tab == TAB_SETTINGS) {
+    if (tab == TAB_LOG) {
       renderLog();
     }
     int[] pages = {
-      R.id.connection_page,
+      R.id.settings_page,
       R.id.control_page,
       R.id.gesture_page,
       R.id.tactile_page,
       R.id.vision_page,
-      R.id.settings_page
+      R.id.log_page
     };
     int[] navigation = {
-      R.id.nav_connection,
+      R.id.nav_settings,
       R.id.nav_control,
       R.id.nav_gestures,
       R.id.nav_tactile,
       R.id.nav_vision,
-      R.id.nav_settings
+      R.id.nav_log
     };
     for (int index = 0; index < pages.length; ++index) {
       findViewById(pages[index]).setVisibility(index == tab ? View.VISIBLE : View.GONE);
@@ -1092,7 +1093,7 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
 
   private void renderLog() {
     logUpdatePending.set(false);
-    if (!isDestroyed() && logView != null && currentTab == TAB_SETTINGS) {
+    if (!isDestroyed() && logView != null && currentTab == TAB_LOG) {
       logView.setText(systemLog.isEmpty() ? text(R.string.log_empty) : systemLog.text());
     }
   }

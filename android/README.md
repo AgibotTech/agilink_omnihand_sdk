@@ -81,8 +81,8 @@ device ID and serial number on separate lines. Missing fields show Unavailable.
 Hand side remains selectable without reconnecting or sending motion commands.
 Compact gesture cards are arranged three per row.
 
-The app is named **OmniHand**, uses the AGILINK logo, and has five bottom tabs:
-Connection, Control, Gestures, Tactile and Settings. The compact connection page combines
+The app is named **OmniHand**, uses the AGILINK logo, and has six bottom tabs:
+Settings, Control, Gestures, Tactile, Vision and Log. The compact Settings page combines
 full product names (including H3L S/M), a device dropdown with a small refresh icon,
 a single Connect/Disconnect button and device information. Model, firmware,
 hardware, voltage, DOF, device ID and serial number each occupy one line.
@@ -110,7 +110,7 @@ as the C++ presets. It has no read-only position query, so entering the page sen
 its actual position is updated only from replies to explicit control commands.
 
 Pages omit repeated tab titles and product/hand labels. Gestures shows only cards.
-Settings includes a system log with Traffic/Copy/Clear for communication details, SDK warnings/errors
+Log includes a system log with Traffic/Copy/Clear for communication details, SDK warnings/errors
 and app exceptions, bounded to 200 entries / 65536 characters. Traffic is off by default; enable it
 to log CAN IDs / serial ports, SND/RCV, hex data and SDK event timestamps. The selection is retained
 across reconnects, app restarts and language/theme changes. Disabling Traffic stops new frame details;

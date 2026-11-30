@@ -12,7 +12,7 @@
     <string name="action_name">Action name</string>
     <string name="action_name_required">Enter an action name.</string>
     <string name="action_save_failed">Could not save. See the system log.</string>
-    <string name="tab_connection">Connection</string>
+    <string name="tab_log">Log</string>
     <string name="tab_gestures">Gestures</string>
     <string name="tab_settings">Settings</string>
     <string name="tab_tactile">Tactile</string>

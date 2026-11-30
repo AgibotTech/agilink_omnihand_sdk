@@ -2,6 +2,9 @@ package com.agilink.omnihand.sample;
 
 import android.content.Context;
 import android.opengl.GLSurfaceView;
+import android.view.GestureDetector;
+import android.view.MotionEvent;
+import android.view.ViewParent;
 import com.agilink.omnihand.vision.OmniHandVision;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -10,6 +13,7 @@ import java.util.function.BiConsumer;
 /** Sample-only model preview; it shares the inference worker for loading assets. */
 final class VisionHandView extends GLSurfaceView {
   private final VisionHandRenderer renderer;
+  private final GestureDetector gestures;
   private final AtomicInteger generation = new AtomicInteger();
   private String modelPath = "";
 
@@ -18,6 +22,8 @@ final class VisionHandView extends GLSurfaceView {
     setEGLContextClientVersion(2);
     setPreserveEGLContextOnPause(true);
     renderer = new VisionHandRenderer(context.getColor(R.color.background), logger);
+    gestures = new GestureDetector(context, new OrbitGestureListener());
+    gestures.setIsLongpressEnabled(false);
     setRenderer(renderer);
     setRenderMode(GLSurfaceView.RENDERMODE_WHEN_DIRTY);
   }
@@ -39,6 +45,7 @@ final class VisionHandView extends GLSurfaceView {
       return;
     }
     modelPath = path;
+    renderer.resetCamera();
     renderer.setAngles(new double[0]);
     renderer.setModel(null);
     requestRender();
@@ -48,6 +55,55 @@ final class VisionHandView extends GLSurfaceView {
   void setAngles(double[] angles) {
     if (renderer.setAngles(angles)) {
       requestRender();
+    }
+  }
+
+  @Override
+  public boolean onTouchEvent(MotionEvent event) {
+    ViewParent parent = getParent();
+    int action = event.getActionMasked();
+    if (parent != null) {
+      if (action == MotionEvent.ACTION_DOWN) {
+        parent.requestDisallowInterceptTouchEvent(true);
+      } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+        parent.requestDisallowInterceptTouchEvent(false);
+      }
+    }
+    return gestures.onTouchEvent(event);
+  }
+
+  @Override
+  public boolean performClick() {
+    super.performClick();
+    return true;
+  }
+
+  private final class OrbitGestureListener extends GestureDetector.SimpleOnGestureListener {
+    @Override
+    public boolean onDown(MotionEvent event) {
+      return true;
+    }
+
+    @Override
+    public boolean onScroll(MotionEvent first, MotionEvent current, float dx, float dy) {
+      if (current.getPointerCount() == 1) {
+        float radiansPerPixel = (float) Math.PI / Math.max(1, Math.min(getWidth(), getHeight()));
+        renderer.rotateCamera(dx * radiansPerPixel, dy * radiansPerPixel);
+        requestRender();
+      }
+      return true;
+    }
+
+    @Override
+    public boolean onSingleTapConfirmed(MotionEvent event) {
+      return performClick();
+    }
+
+    @Override
+    public boolean onDoubleTap(MotionEvent event) {
+      renderer.resetCamera();
+      requestRender();
+      return performClick();
     }
   }
 
