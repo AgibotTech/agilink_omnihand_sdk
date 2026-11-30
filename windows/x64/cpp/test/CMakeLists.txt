@@ -49,6 +49,12 @@ endif()
 # Enable testing
 enable_testing()
 
+if(OMNIHAND_BUILD_INTERNAL_TESTS)
+  add_executable(test_hcan_usb_protocol test_hcan_usb_protocol.cc)
+  target_link_libraries(test_hcan_usb_protocol PRIVATE GTest::gtest_main)
+  add_test(NAME HcanUsbProtocol COMMAND test_hcan_usb_protocol)
+endif()
+
 # Support both: building together (as subdirectory) and building separately (after installation)
 if(TARGET omnihand)
   set(OMNIHAND_TARGET omnihand)
@@ -175,7 +181,11 @@ if(APPLE)
     get_target_property(_type ${_target} TYPE)
     if(_type STREQUAL "EXECUTABLE")
       set_target_properties(${_target} PROPERTIES
-        INSTALL_RPATH "@loader_path/../../../lib")
+        # Use the same relative paths in both trees: installed SDK libraries
+        # live in lib/, while build-tree libraries live at the build root.
+        # Avoid install-time RPATH edits, which fail on an up-to-date reinstall.
+        BUILD_WITH_INSTALL_RPATH TRUE
+        INSTALL_RPATH "@loader_path/../../../lib;@loader_path/../../..")
       install(TARGETS ${_target} RUNTIME DESTINATION bin/omnihand/test)
     endif()
   endforeach()

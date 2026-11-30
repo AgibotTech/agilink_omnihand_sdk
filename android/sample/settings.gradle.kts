@@ -12,6 +12,11 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven {
+            name = "OmniHand"
+            url = uri("maven")
+            content { includeGroup("com.agilink") }
+        }
         google()
         mavenCentral()
     }

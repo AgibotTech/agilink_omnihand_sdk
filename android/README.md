@@ -146,16 +146,18 @@ OP1 have no usable raw point-array implementation in the current C++ SDK.
 If metadata queries fail, the sample attempts a raw read with an existing SDK point map.
 O10 uses a fixed 0–255 raw color range; other products scale to the current frame.
 Raw values are not converted to pressure units.
-O10 raw tactile data requires HCAN or standard RS485. Its private-protocol USB
-mode is unsupported and displays a connection-mode hint instead of polling.
+O10 attempts raw queries over HCAN, RS485 and USB; availability follows the SDK
+and firmware's actual response. Empty or failed reads keep waiting contours,
+clear stale readings and allow subsequent polling attempts.
 
 ## Build the complete sample project
 
-`sample/` includes Gradle 7.6.6 / AGP 7.4.2 configuration, the SDK AAR in
-`sample/libs/` and the Kotlin runtime dependency declaration. Copy the directory
-on its own to build it without the SDK source, NDK or CMake.
+`sample/` includes Gradle 7.6.6 / AGP 7.4.2 configuration and SDK/Vision Maven
+publications in `sample/maven/`. Gradle resolves both coordinates locally and
+loads their transitive dependencies from POM metadata. Copy the directory on
+its own to build it without SDK or Vision source, NDK or CMake.
 
-Install JDK 11, Android SDK Platform 33 and Build Tools 33.0.2, then configure
+Install JDK 11, Android SDK Platform 34 and Build Tools 33.0.2, then configure
 `JAVA_HOME` and `ANDROID_HOME`. On Windows run:
 
 ```bat
@@ -177,7 +179,7 @@ sample/
 ├── gradle.properties
 ├── gradlew / gradlew.bat
 ├── gradle/wrapper/
-├── libs/omnihand-android-1.1.12.aar
+├── maven/com/agilink/            SDK and Vision AAR/POM/module metadata
 └── src/main/
 ```
 
@@ -425,6 +427,22 @@ Complete Java declarations and comments are in the
 which can be attached as Sources in an IDE. Internal calibration, pass-through,
 H3UM motor diagnostics, node scanning, motor OTA and configured motor
 speed/acceleration/deceleration maintenance are excluded from the public API.
+
+## Vision sample
+
+The sample also includes a Vision tab. CameraX acquisition belongs to the sample;
+the `sample/maven/com/agilink/omnihand-vision-android/` publication provides local recognition,
+seven-pose calibration and O10 / H3L S angle mapping. Both AARs and all required
+Gradle dependencies are included in the standalone sample project. The device
+SDK AAR remains independent of Vision and CameraX. Preview does not require a
+connected hand. Following starts automatically while Vision is visible and the
+hand is connected with a valid calibration. It pauses during calibration and
+stops when leaving the page or backgrounding the app. See
+[sample guide](sample/README.md) for the camera workflow.
+The sample includes small offline O10 / H3L S models for both hands, rendered
+with platform OpenGL ES. They show mapped target poses and add no dependency
+to either AAR. The page displays confidence, FPS and latency, with a single
+calibration button advancing through Steps 1–7.
 
 ## OTA
 

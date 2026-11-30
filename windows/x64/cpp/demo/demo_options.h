@@ -49,7 +49,7 @@ inline std::string_view DefaultDevice(
     std::initializer_list<std::string_view> devices) {
   const auto first = *devices.begin();
 #ifdef __APPLE__
-  if ((first == "zlgcan" || first == "hcan") && Contains(devices, "pcan")) {
+  if (first == "zlgcan" && Contains(devices, "pcan")) {
     return "pcan";
   }
 #endif
@@ -82,7 +82,7 @@ inline void PrintUsage(const char* program,
     }
 #endif
 #ifdef __APPLE__
-    if (device == "zlgcan" || device == "hcan" || device == "socketcan") {
+    if (device == "zlgcan" || device == "socketcan") {
       continue;
     }
 #endif
@@ -158,8 +158,8 @@ inline Options ParseOptions(int argc, char** argv,
   }
 #endif
 #ifdef __APPLE__
-  if (options.device == "zlgcan" || options.device == "hcan") {
-    throw std::invalid_argument("On macOS select -d pcan, usb or rs485");
+  if (options.device == "zlgcan") {
+    throw std::invalid_argument("On macOS select -d hcan, pcan, usb or rs485");
   }
 #endif
   const bool can = options.device == "zlgcan" || options.device == "hcan" ||

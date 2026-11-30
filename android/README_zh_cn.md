@@ -58,7 +58,8 @@ USB 转 RS485 适配器须支持自动收发方向切换；本 SDK 不通过 RTS
 6. 在手势页点击卡片发送动作，或在触觉页查看实时点阵。
 7. 结束时点击 **断开 / Disconnect**。拔出设备会关闭对应连接，重新插入后重新扫描连接。
 
-示例默认右手，连接及切换产品不会自动发送动作。拖动控制滑杆、下拉选择已保存动作或点击手势卡片时才控制设备。
+示例默认右手，连接及切换产品不会自动发送动作。控制页、手势页可主动控制设备；
+标定有效且设备已连接时，进入视觉页会自动跟随，标定期间暂停。
 H3L-M 暂无适用的预设手势。连接期间扫描按钮禁用，避免改变正在使用的设备映射。
 连接后逐行显示型号、固件版本、硬件版本、电压、自由度、设备 ID 和序列号，
 字段名用灰色、数值用主文字色；O10／H3L 显示 `标准 ID (私有 ID)`。
@@ -108,14 +109,16 @@ Android 不提供力值、合力或 O12 通道接口。当前 C++ SDK 的 O12、
 三轴的总和使用所选分量或逐点模长；未收到数据时不显示总和。
 中性轮廓表示等待数据，没有测量值；读取失败后清除过期热区。
 O10 的热区使用固定 0–255 raw 色阶，其他产品按当前帧自动缩放；原始值不换算成压力单位。
-O10 raw 触觉仅适用于 HCAN 或标准 RS485；USB 私有协议模式不支持，页面会提示切换连接方式。
+O10 的 HCAN、RS485、USB 均尝试 raw 查询，是否有数据以 SDK 和固件实际返回为准。
+查询为空或失败时保留默认轮廓、清除过期读数，后续轮询继续尝试。
 
 ## 构建完整示例工程
 
-`sample/` 已配好 Gradle 7.6.6 / AGP 7.4.2，SDK AAR 位于 `sample/libs/`，Kotlin
-运行依赖也已声明。该目录可以单独复制使用，无需 SDK 源码、NDK 或 CMake。
+`sample/` 已配好 Gradle 7.6.6 / AGP 7.4.2，SDK 和 Vision 制品位于 `sample/maven/`。
+Gradle 按 Maven 坐标读取本地 AAR，运行依赖由 POM 自动传递。该目录可以单独复制
+使用，无需 SDK 或 Vision 源码、NDK 或 CMake。
 
-安装 JDK 11、Android SDK Platform 33 和 Build Tools 33.0.2，配置 `JAVA_HOME`
+安装 JDK 11、Android SDK Platform 34 和 Build Tools 33.0.2，配置 `JAVA_HOME`
 与 `ANDROID_HOME` 后，在 Windows 终端执行：
 
 ```bat
@@ -137,7 +140,7 @@ sample/
 ├── gradle.properties
 ├── gradlew / gradlew.bat
 ├── gradle/wrapper/
-├── libs/omnihand-android-1.1.12.aar
+├── maven/com/agilink/            SDK 和 Vision 的 AAR、POM、模块元数据
 └── src/main/
 ```
 
@@ -365,6 +368,18 @@ USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验�
 [源码 JAR](maven/com/agilink/omnihand-android/1.1.12/omnihand-android-1.1.12-sources.jar)，
 可在 IDE 中作为 AAR 的 Sources 关联。内部校准、透传、H3UM 电机诊断、节点扫描、
 电机固件升级和电机速度／加速度／减速度维护接口不在 Android 公开接口中。
+
+## 视觉示例
+
+示例另有“视觉”页。CameraX 采集代码位于 Sample，独立的
+`sample/maven/com/agilink/omnihand-vision-android/` 制品提供本地识别、七姿势标定和 O10／H3L S
+角度映射。独立示例工程已带两个 AAR 和完整 Gradle 依赖；设备 SDK AAR 本身不依赖
+Vision 或 CameraX。相机预览无需连接手；标定有效且设备已连接时，进入视觉页自动跟随，
+标定期间暂停，离开本页或退到后台时停止。
+操作见[示例说明](sample/README.md)。
+Sample 内置 O10、H3L S 左右手的轻量模型，使用系统 OpenGL ES 显示映射目标姿态，
+无需下载模型，也不给两个 AAR 增加依赖。页面只显示置信度、FPS、耗时，
+一个标定按钮依次推进步骤 1–7。
 
 ## OTA
 

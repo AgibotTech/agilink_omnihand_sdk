@@ -232,7 +232,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       CommunicationLogOptions log_options = {});
 #endif
 
-#if !defined(__APPLE__) && !defined(__ANDROID__)
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -284,7 +284,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
 
 #endif
 
-#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -317,7 +316,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
 
-#endif
 
   virtual uint8_t GetDefaultNonPrivateHandDeviceId() const = 0;
 

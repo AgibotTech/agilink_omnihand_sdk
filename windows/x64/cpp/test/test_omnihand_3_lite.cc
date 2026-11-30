@@ -129,14 +129,10 @@ class OmniHand3LiteTest : public ::testing::Test {
           HandType::LEFT, kUseProtocolDefaultIds, g_can_interface);
 #endif
     } else if (device_type == "hcan") {
-#ifndef __APPLE__
       hand_ = g_model_m ? OmniHand3Lite::createHandMByHcan(
           HandType::LEFT, kUseProtocolDefaultIds, g_can_device_index, g_can_channel) :
           OmniHand3Lite::createHandByHcan(
           HandType::LEFT, kUseProtocolDefaultIds, g_can_device_index, g_can_channel);
-#else
-      GTEST_SKIP() << "HCAN is unavailable on macOS; select -d pcan";
-#endif
     } else if (device_type == "rs485") {
       hand_ = g_model_m ? OmniHand3Lite::createHandMByRs485(
           HandType::LEFT, kUseProtocolDefaultIds, g_serial_port) :
@@ -146,14 +142,10 @@ class OmniHand3LiteTest : public ::testing::Test {
           g_serial_port   // serial port path
       );
     } else {  // default: zlgcan
-#ifndef __APPLE__
       hand_ = g_model_m ? OmniHand3Lite::createHandMByZlgcan(
           HandType::LEFT, kUseProtocolDefaultIds, g_can_device_index, g_can_channel) :
           OmniHand3Lite::createHandByZlgcan(
           HandType::LEFT, kUseProtocolDefaultIds, g_can_device_index, g_can_channel);
-#else
-      GTEST_SKIP() << "ZLG is unavailable on macOS; select -d pcan";
-#endif
     }
 
     if (!hand_ || !hand_->Init()) {

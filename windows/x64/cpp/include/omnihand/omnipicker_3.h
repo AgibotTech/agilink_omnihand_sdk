@@ -70,7 +70,7 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       CommunicationLogOptions log_options = {});
 #endif
 
-#if !defined(__APPLE__) && !defined(__ANDROID__)
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type; stored and returned by GetHandType() but not used in any OP3 control logic -- any value is accepted
@@ -122,7 +122,6 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       CommunicationLogOptions log_options = {});
 #endif
 
-#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type; stored and returned by GetHandType() but not used in any OP3 control logic -- any value is accepted
@@ -156,7 +155,6 @@ class AGIBOT_EXPORT OmniPicker3 : public OmniHand, public ITactileSensor1DU16 {
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
-#endif
 
   /**
    * @brief Factory method - RS485 communication (standard serial protocol)

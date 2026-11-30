@@ -81,7 +81,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       CommunicationLogOptions log_options = {});
 #endif
 
-#if !defined(__APPLE__) && !defined(__ANDROID__)
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -153,7 +153,6 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       CommunicationLogOptions log_options = {});
 #endif
 
-#ifndef __APPLE__
   /**
    * @brief Factory method - HCAN USB CANFD communication (by canfd_device_id)
    * @param hand_type Hand type (left/right)
@@ -201,7 +200,6 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       const std::string& hcan_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
-#endif
 
 
   /**

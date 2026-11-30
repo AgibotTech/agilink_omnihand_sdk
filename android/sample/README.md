@@ -5,10 +5,12 @@ SDK: **1.1.12**. Packaged ABIs / 本包 ABI：**arm64-v8a**。
 ## 中文
 
 发布包中的本目录是完整 Android 工程，已包含 Gradle Wrapper、构建配置、
-`libs/` 下的 OmniHand AAR、Java Activity 和 Manifest。Kotlin 运行依赖已配置，
-首次构建由 Gradle 从 Maven Central 下载。无需 SDK 源码、NDK 或 CMake。
+`maven/` 下的 OmniHand 和 Vision 制品、Java Activity 和 Manifest。Gradle 按 Maven 坐标
+读取本地 AAR 和 POM，CameraX 及 POM 声明的运行依赖在首次构建时下载。
+无需 SDK 或 Vision 源码、NDK 或 CMake。
 
-1. 安装 JDK 11、Android SDK Platform 33 和 Build Tools 33.0.2。
+1. 安装 JDK 11、Android SDK Platform 34 和 Build Tools 33.0.2。
+   工程固定 D8/R8 8.3.37，以兼容 CameraX 1.4.2 并保留 JDK 11 构建。
 2. 设置 `JAVA_HOME`、`ANDROID_HOME`，或通过 Android Studio 配置 JDK 11 和 SDK。
    也可以在本目录的 `local.properties` 中填写实际的 `sdk.dir`。
 3. 在 Android Studio 中打开本目录，选择 JDK 11 作为 Gradle JDK，同步后运行；
@@ -46,7 +48,7 @@ USB 转 RS485 适配器需要自动切换收发方向。USB 串口驱动已包�
 连接代码位于 [MainActivity.java](src/main/java/com/agilink/omnihand/sample/MainActivity.java)，
 手势目录位于 [GestureCatalog.java](src/main/java/com/agilink/omnihand/sample/GestureCatalog.java)。
 
-底部为“连接、控制、手势、触觉、设置”五个页面。设置可切换中英文及深浅色，保存选择，
+底部为“连接、控制、手势、触觉、视觉、设置”六个页面。设置可切换中英文及深浅色，保存选择，
 切换时不关闭连接。设置页提供可复制、清空的系统日志，默认记录收发明细、SDK 警告／错误及应用异常，
 最多保留 200 条／65536 个字符。页面不重复标签标题和产品／左右手，手势页只显示卡片。
 
@@ -68,24 +70,70 @@ O10 总和按协议 1g 单位显示为 `123g`，不加 `sum` 或 Σ；其他产�
 三轴数据可切换分量或模长；
 仅使用 raw 接口，不提供力值或 O12 通道接口；当前 C++ SDK 的 O12、OP1
 没有可用的 raw 点阵实现。点数查询失败但 SDK 仍保留点数映射时会继续尝试 raw 读取。
-O10 的 raw 触觉使用 HCAN 或标准 RS485；USB 私有协议模式不支持，页面会明确提示。
+O10 的 HCAN、RS485、USB 均尝试 raw 查询，是否有数据以 SDK 和固件实际返回为准。
+查询为空或失败时保留默认轮廓、清除过期读数，后续轮询继续尝试。
 位置和触觉共用一个固定 300 ms 定时器：控制页读位置，触觉页读 raw 触觉，其他页面不轮询。
 仅页面可见且应用在前台时查询，进入页面立即读取；设备忙时跳过本轮，不积压请求。
 失败后在后续周期自动重试，无手动刷新按钮。离开后停止后续查询。
 O10 使用固定 0–255 raw 色阶，其他产品按当前帧自动缩放，未转换成压力单位；读取失败时清除过期热区。
 触觉代码位于同目录的 `TactileFrame.java`、`TactileView.java`；界面与翻译资源位于 `src/main/res/`。
 
-`gradle.properties` 中的 `omnihandSdkVersion` 指定 `libs/` 中使用的 AAR 版本。
-完整 SDK 源码仓库通过父工程构建本模块时，使用同一份 Java 源码和 SDK 源码模块。
+`gradle.properties` 中的 `omnihandSdkVersion`、`omnihandVisionVersion` 指定两个 Maven 制品版本。
+完整 SDK 源码仓库通过父工程构建本模块时，设备 SDK 使用源码模块，Vision 默认使用
+`omnihand_vision_release/android/maven` 子模块中的发布制品。在 SDK 根目录执行
+`git submodule update --init omnihand_vision_release` 即可获取，无需 Vision 源码仓库。
+可用 Gradle 属性
+`omnihandVisionMavenRepository` 指定其他本地仓库。
 
 ## English
 
-In the distribution, this directory is a complete Android project. It includes
-the Gradle Wrapper, build configuration, the OmniHand AAR in `libs/`, Java
-Activity and Manifest. The Kotlin runtime dependency is configured and downloaded
-from Maven Central on the first build. No SDK source, NDK or CMake is required.
+The Vision page uses the front camera for local recognition. Select OmniHand
+2025 or OmniHand 3 Lite S and the input/target hand on Connection. No device
+connection is needed for preview. The preview keeps the full camera image and
+the 3D model starts in its default pose before any recognition result. The camera
+preview sizes itself to its aspect ratio, with confidence, FPS and latency below it.
+Tap Calibrate, then tap Next to capture each of the seven poses. The label on its left shows
+the requested pose or calibration status. Successful calibration is saved for
+that model/hand/front camera. Tapping Calibrate again starts a fresh set.
+Following is automatic while the Vision page is visible, calibration is complete
+and the device is connected; calibration pauses following. It sends
+fresh angles with confidence at least 0.8 through OmniHand SDK at most once every 33 ms, with one pending
+command; leaving the page, backgrounding or disconnecting stops following.
+CameraX capture stays in `VisionCamera.java`; `VisionPanel.java` calls the
+independent Vision AAR. Recognition and device I/O use separate workers.
+The packaged `maven/` includes both publications; Gradle reads their POM dependencies.
+The sample also embeds four lightweight GLB previews (O10 / H3L S, left / right),
+under 5 MiB combined before APK compression. The OpenGL ES preview follows mapped
+target angles every 200 ms without querying the device and redraws only on changes.
+During calibration it holds the current step's reference pose, unaffected by tracking.
+The model stays at bottom left; confidence, FPS, latency and calibration controls sit
+at bottom right. Camera capture requests 640×480 at 30 FPS, processing only the latest
+frame. FPS uses a one-second window; latency measures image copy and processing on the
+worker, excluding UI callback delay. Actual processing time can still vary per frame.
+No additional rendering library or model download is required.
 
-Install JDK 11, Android SDK Platform 33 and Build Tools 33.0.2. Set `JAVA_HOME`
+视觉页使用前置相机，预览无需连接设备，保留完整画面并按比例调整预览高度。
+下方只显示置信度、FPS 和耗时。先在连接页选择 OmniHand 2025 或 OmniHand 3 Lite S
+及左右手，允许相机权限。点击“标定”，同一个按钮变为“下一步”，依次采集七个姿态，
+左侧显示当前姿势名称，完成后显示“已标定”，未标定时显示“未标定”。
+标定成功后按型号、左右手及相机保存。已连接且标定完成时，进入视觉页自动跟随；
+标定期间暂停，完成后恢复，无需启停按钮。
+置信度至少为 0.8 时，最多每 33 ms 发送一次新鲜结果，不积压指令。离开页面、退到后台或断开都会停止跟随。
+相机代码留在 Sample，识别、标定、映射来自独立 Vision AAR，不单独提供相机库。
+Sample 内置 O10、H3L S 左右手的四个轻量 GLB 模型，未压缩合计不到 5 MiB，离线可用。
+模型使用系统 OpenGL ES，每 200 ms 更新映射目标角度，不额外查询设备；仅姿态或视图变化时重绘。
+标定期间固定显示当前步骤的参考姿态，不被实时追踪覆盖。模型位于左下角，右下角分三行显示
+置信度、帧率和耗时，下方放标定状态与按钮。相机请求 640×480、30 FPS，只处理最新帧。
+帧率按一秒窗口统计；耗时统计工作线程内的图像复制和推理，不包含界面回调排队，实际逐帧耗时仍会波动。
+模型不进入设备 SDK 或 Vision AAR。
+
+In the distribution, this directory is a complete Android project. It includes
+the Gradle Wrapper, build configuration, SDK/Vision publications in `maven/`, Java
+Activity and Manifest. Gradle resolves both coordinates locally and downloads
+CameraX and declared runtime dependencies on the first build. No SDK or Vision
+source, NDK or CMake is required.
+
+Install JDK 11, Android SDK Platform 34 and Build Tools 33.0.2. Set `JAVA_HOME`
 and `ANDROID_HOME`, or configure the SDK and Gradle JDK 11 in Android Studio.
 Alternatively, set `sdk.dir` in this directory's `local.properties`.
 
@@ -140,8 +188,9 @@ using the protocol's 1g unit, without a `sum` label or Σ; waiting points have n
 Only raw tactile data is bound, without force or O12 channel interfaces. O12 and OP1
 have no usable raw point-array implementation in the current C++ SDK.
 If metadata queries fail, the sample attempts a raw read using an existing SDK point map.
-O10 raw tactile data requires HCAN or standard RS485. Its private-protocol USB mode is unsupported
-and displays a connection-mode hint instead of polling.
+O10 attempts raw queries over HCAN, RS485 and USB; availability follows the SDK
+and firmware's actual response. Empty or failed reads keep waiting contours,
+clear stale readings and allow subsequent polling attempts.
 One 300 ms timer selects the query by page: positions on Control, raw tactile data
 on Tactile, and no polling on the other tabs. Reads run only in the foreground, immediately on entry and
 then at a fixed 300 ms polling period without an interval setting. Busy ticks are
@@ -153,12 +202,16 @@ See `TactileFrame.java`, `TactileView.java` and the resources in `src/main/res/`
 Serial uses 460800 baud (OP1 RS485: 115200), configured as 8N1.
 USB-to-RS485 adapters must switch direction automatically. USB serial drivers
 are embedded in the SDK AAR; no additional library or root is required.
-The sample sends no motion commands automatically. Removal closes the affected
+Scanning and connecting do not send motion commands. Calibrated Vision following
+runs automatically while that tab is visible and the hand is connected. Removal closes the affected
 connection; scan and select again after replugging. Scanning is disabled while connected.
 The complete connection flow is in
 [MainActivity.java](src/main/java/com/agilink/omnihand/sample/MainActivity.java), with presets in
 [GestureCatalog.java](src/main/java/com/agilink/omnihand/sample/GestureCatalog.java).
 
-`omnihandSdkVersion` in `gradle.properties` selects the AAR in `libs/`. When built
-as part of the full SDK repository, this module uses the SDK source project with
-the same Java application code.
+`omnihandSdkVersion` and `omnihandVisionVersion` select Maven publication versions.
+In the full SDK repository, this module uses the SDK source project and the
+`omnihand_vision_release/android/maven` submodule for published Vision artifacts.
+Run `git submodule update --init omnihand_vision_release` from the SDK root;
+the Vision source repository is not required.
+Set the `omnihandVisionMavenRepository` Gradle property to select another repository.

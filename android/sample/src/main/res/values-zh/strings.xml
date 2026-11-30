@@ -17,7 +17,6 @@
     <string name="refresh">刷新</string>
     <string name="tactile_waiting">正在读取触觉…</string>
     <string name="tactile_unsupported">当前产品没有 raw 触觉接口</string>
-    <string name="tactile_usb_unsupported">O10 的 USB 模式不支持 raw 触觉，请使用 HCAN 或 RS485。</string>
     <string name="tactile_failed">未收到触觉回复，正在重试… 灰色点表示等待数据。</string>
     <string name="tactile_legend">原始值 · 自动色阶</string>
     <string name="tactile_points">%1$d 点 · 峰值 %2$.0f</string>
@@ -143,5 +142,28 @@
         <item>零位</item>
         <item>半开</item>
         <item>全开</item>
+    </string-array>
+    <string name="tab_vision">视觉</string>
+    <string name="vision_camera_permission">请允许相机访问以使用视觉追踪。</string>
+    <string name="vision_unsupported">视觉映射支持 OmniHand 2025、OmniHand 3 Lite S。</string>
+    <string name="vision_confidence">置信度</string>
+    <string name="vision_frame_rate">帧率</string>
+    <string name="vision_latency">耗时</string>
+    <string name="vision_confidence_value">%1$.0f%%</string>
+    <string name="vision_frame_rate_value">%1$.1f FPS</string>
+    <string name="vision_latency_value">%1$.1f ms</string>
+    <string name="vision_metric_waiting">—</string>
+    <string name="vision_capture">下一步</string>
+    <string name="vision_calibrate">标定</string>
+    <string name="vision_calibrated">已标定</string>
+    <string name="vision_not_calibrated">未标定</string>
+    <string-array name="vision_poses">
+        <item>张开</item>
+        <item>五指并拢</item>
+        <item>握拳</item>
+        <item>食指捏合</item>
+        <item>中指捏合</item>
+        <item>无名指捏合</item>
+        <item>小指捏合</item>
     </string-array>
 </resources>

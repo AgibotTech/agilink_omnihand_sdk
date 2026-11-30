@@ -51,6 +51,7 @@
 #include <cmath>
 #include <cstdio>
 #include <ctime>
+#include <future>
 #include <memory>
 #include <string>
 #include <thread>
@@ -231,7 +232,6 @@ class OmniHand2025Test : public ::testing::Test {
 
     try {
       switch (g_transport) {
-#ifndef __APPLE__
         case Transport::kZlgcan:
           hand_ = OmniHand2025::createHandByZlgcan(
               HandType::LEFT, kUseProtocolDefaultIds,
@@ -244,11 +244,6 @@ class OmniHand2025Test : public ::testing::Test {
               static_cast<uint8_t>(g_canfd_id),
               static_cast<uint8_t>(g_channel_id));
           break;
-#else
-        case Transport::kZlgcan:
-        case Transport::kHcan:
-          GTEST_SKIP() << "ZLG/HCAN are unavailable on macOS; select -d pcan";
-#endif
         case Transport::kPcan:
 #if defined(_WIN32) || defined(__APPLE__)
           hand_ = agilink::omnihand::OmniHand2025::createHandByPcan(
@@ -1631,6 +1626,7 @@ int main(int argc, char** argv) {
       break;
     case Transport::kZlgcan:
     case Transport::kHcan:
+    case Transport::kPcan:
       AgilinkLogger::get().infof(TAG, "  channel=%d, canfd_id=%d", g_channel_id, g_canfd_id);
       break;
   }

@@ -232,6 +232,7 @@
                     android:layout_height="0dp"
                     android:layout_weight="1" />
         </LinearLayout>
+        <include layout="@layout/vision_page" />
         <LinearLayout
             android:id="@+id/settings_page"
             android:layout_width="match_parent"
@@ -370,6 +371,13 @@
             android:contentDescription="@string/tab_tactile">
             <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_tactile"/>
             <TextView style="@style/NavigationLabel" android:text="@string/tab_tactile"/>
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/nav_vision"
+            style="@style/NavigationItem"
+            android:contentDescription="@string/tab_vision">
+            <ImageView style="@style/NavigationIcon" android:src="@drawable/ic_vision" />
+            <TextView style="@style/NavigationLabel" android:text="@string/tab_vision" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/nav_settings"
