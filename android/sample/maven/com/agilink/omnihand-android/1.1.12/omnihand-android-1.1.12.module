@@ -26,11 +26,11 @@
         {
           "name": "omnihand-android-1.1.12.aar",
           "url": "omnihand-android-1.1.12.aar",
-          "size": 1000978,
-          "sha512": "ff91aa4a239e88d0550912d7eac01697188ea8bf78fa23fe3400c44c8de8475f4500852b32d15d358a3cf8772d5cdce2028867cf4ebf142e1bd3c0b0405fd9c3",
-          "sha256": "56aeab92cebff942127125bdf9e2dd2710521dae2c29a80582089613ff5811eb",
-          "sha1": "eb3403bf4545ae90eb31fc0c7187199a73ebe58f",
-          "md5": "24ae4c611db85b4025a925e61d96564d"
+          "size": 1001527,
+          "sha512": "650e9b7ad5dab805e201deca9132c10706f86114828547656bdca8d8ff7cc5241706fad100f2021859825fb9eb2e1d34646aa0f493da0a957ec42693fdf1237e",
+          "sha256": "20ca3c8489a58bda34f358500aa9f274c0a82db6fb09126f0589864387c72251",
+          "sha1": "cff57f79ab886d66f655310659291d51fdea7618",
+          "md5": "60b9c0e4bee5b8fb2e2676acd33f9886"
         }
       ]
     },
@@ -46,11 +46,11 @@
         {
           "name": "omnihand-android-1.1.12.aar",
           "url": "omnihand-android-1.1.12.aar",
-          "size": 1000978,
-          "sha512": "ff91aa4a239e88d0550912d7eac01697188ea8bf78fa23fe3400c44c8de8475f4500852b32d15d358a3cf8772d5cdce2028867cf4ebf142e1bd3c0b0405fd9c3",
-          "sha256": "56aeab92cebff942127125bdf9e2dd2710521dae2c29a80582089613ff5811eb",
-          "sha1": "eb3403bf4545ae90eb31fc0c7187199a73ebe58f",
-          "md5": "24ae4c611db85b4025a925e61d96564d"
+          "size": 1001527,
+          "sha512": "650e9b7ad5dab805e201deca9132c10706f86114828547656bdca8d8ff7cc5241706fad100f2021859825fb9eb2e1d34646aa0f493da0a957ec42693fdf1237e",
+          "sha256": "20ca3c8489a58bda34f358500aa9f274c0a82db6fb09126f0589864387c72251",
+          "sha1": "cff57f79ab886d66f655310659291d51fdea7618",
+          "md5": "60b9c0e4bee5b8fb2e2676acd33f9886"
         }
       ]
     },

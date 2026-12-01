@@ -1,6 +1,5 @@
 package com.agilink.omnihand.sample;
 
-import android.Manifest;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -10,7 +9,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -38,7 +36,6 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import com.agilink.omnihand.OmniHand;
-import com.agilink.omnihand.vision.OmniHandVision;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -49,15 +46,13 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** Explicit motion commands and page-scoped polling on one device worker. */
-public final class MainActivity extends Activity implements VisionPanel.Listener {
-  private static final String USB_PERMISSION = "com.agilink.omnihand.sample.USB_PERMISSION";
+public final class MainActivity extends Activity {
+  private static final String USB_PERMISSION = BuildConfig.APPLICATION_ID + ".USB_PERMISSION";
   private static final String PERMISSION_REQUEST_ID = "permission_request_id";
   private static final int TAB_SETTINGS = 0;
   private static final int TAB_CONTROL = 1;
   private static final int TAB_TACTILE = 3;
-  private static final int TAB_VISION = 4;
-  private static final int TAB_LOG = 5;
-  private static final int CAMERA_PERMISSION_REQUEST = 100;
+  private static final int TAB_LOG = 4;
   private static final int POLL_INTERVAL_MS = 300;
   private final ExecutorService worker = Executors.newSingleThreadExecutor();
   private final AtomicInteger connectionGeneration = new AtomicInteger();
@@ -113,10 +108,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
   private TactileView tactileView;
   private Spinner tactileAxis;
   private PositionControlPanel positionControls;
-  private VisionPanel visionPanel;
-  private final AtomicBoolean visionCommandPending = new AtomicBoolean();
-  private final AtomicInteger visionControlGeneration = new AtomicInteger();
-  private long lastVisionCommandNs;
 
   @Override
   public void onCreate(Bundle savedInstanceState) {
@@ -140,7 +131,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
             (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES);
     communicationLogging = preferences.getBoolean("communication_logging", false);
-    visionPanel = new VisionPanel(this, this, this::logWarning);
     buildInterface();
     OmniHand.setLogListener(message -> appendLog("SDK", message));
 
@@ -192,7 +182,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
     scanButton = findViewById(R.id.scan);
     connectButton = findViewById(R.id.connect);
     positionControls.attach(uiContext, findViewById(R.id.control_page));
-    visionPanel.attach(uiContext, findViewById(R.id.vision_page));
     logView = findViewById(R.id.system_log);
     Button communicationButton = findViewById(R.id.communication_log);
     communicationButton.setSelected(communicationLogging);
@@ -253,7 +242,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
     findViewById(R.id.nav_control).setOnClickListener(view -> selectTab(TAB_CONTROL));
     findViewById(R.id.nav_gestures).setOnClickListener(view -> selectTab(2));
     findViewById(R.id.nav_tactile).setOnClickListener(view -> selectTab(TAB_TACTILE));
-    findViewById(R.id.nav_vision).setOnClickListener(view -> selectTab(TAB_VISION));
     findViewById(R.id.nav_log).setOnClickListener(view -> selectTab(TAB_LOG));
     findViewById(R.id.language_zh).setSelected(language.equals("zh"));
     findViewById(R.id.language_en).setSelected(language.equals("en"));
@@ -281,7 +269,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
       R.id.control_page,
       R.id.gesture_page,
       R.id.tactile_page,
-      R.id.vision_page,
       R.id.log_page
     };
     int[] navigation = {
@@ -289,7 +276,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
       R.id.nav_control,
       R.id.nav_gestures,
       R.id.nav_tactile,
-      R.id.nav_vision,
       R.id.nav_log
     };
     for (int index = 0; index < pages.length; ++index) {
@@ -308,7 +294,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
           });
     }
     positionControls.setActive(screenActive && tab == TAB_CONTROL);
-    visionPanel.setActive(screenActive && tab == TAB_VISION);
     restartPolling();
   }
 
@@ -722,97 +707,12 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
     updateControls();
   }
 
-  private void configureVision() {
-    OmniHandVision.Model model = null;
-    if (productOption() == ProductOption.OMNIHAND_2025) {
-      model = OmniHandVision.Model.OMNIHAND_2025;
-    } else if (productOption() == ProductOption.OMNIHAND_3_LITE_S) {
-      model = OmniHandVision.Model.OMNIHAND_3_LITE_S;
-    }
-    OmniHandVision.Hand side =
-        hands.getSelectedItemPosition() == OmniHand.Hand.RIGHT.ordinal()
-            ? OmniHandVision.Hand.RIGHT
-            : OmniHandVision.Hand.LEFT;
-    visionPanel.configure(model, side, connected);
-  }
-
-  @Override
-  public void requestCameraPermission() {
-    requestPermissions(new String[] {Manifest.permission.CAMERA}, CAMERA_PERMISSION_REQUEST);
-  }
-
-  @Override
-  public void onRequestPermissionsResult(
-      int requestCode, String[] permissions, int[] grantResults) {
-    super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    if (requestCode == CAMERA_PERMISSION_REQUEST) {
-      visionPanel.cameraPermissionResult(
-          grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED);
-    }
-  }
-
-  @Override
-  public void onVisionAngles(double[] angles, long receivedNs) {
-    long now = System.nanoTime();
-    if (!connected
-        || pendingTasks > 0
-        || now - lastVisionCommandNs < 33_000_000L
-        || now - receivedNs > 250_000_000L
-        || !visionCommandPending.compareAndSet(false, true)) {
-      return;
-    }
-    lastVisionCommandNs = now;
-    int generation = connectionGeneration.get();
-    worker.execute(
-        new VisionCommand(angles, receivedNs, generation, visionControlGeneration.get()));
-  }
-
-  @Override
-  public void onVisionControlStopped() {
-    visionControlGeneration.incrementAndGet();
-  }
-
-  private final class VisionCommand implements Runnable {
-    private final double[] angles;
-    private final long receivedNs;
-    private final int generation;
-    private final int controlGeneration;
-
-    VisionCommand(double[] angles, long receivedNs, int generation, int controlGeneration) {
-      this.angles = angles.clone();
-      this.receivedNs = receivedNs;
-      this.generation = generation;
-      this.controlGeneration = controlGeneration;
-    }
-
-    @Override
-    public void run() {
-      try {
-        if (generation != connectionGeneration.get()
-            || controlGeneration != visionControlGeneration.get()
-            || System.nanoTime() - receivedNs > 250_000_000L) {
-          return;
-        }
-        requireConnection(generation);
-        double[] reply = hand.setAllActiveJointAngles(angles);
-        if (reply.length != angles.length) {
-          throw new IllegalStateException("Vision control returned no joint feedback");
-        }
-      } catch (RuntimeException error) {
-        logWarning("Vision control failed", error);
-      } finally {
-        visionCommandPending.set(false);
-      }
-    }
-  }
-
   private void renderTactileFrame() {
     tactileView.setProduct(product(), OmniHand.Hand.values()[hands.getSelectedItemPosition()]);
     tactileView.setFrame(tactileFrame != null ? tactileFrame : TactileFrame.defaults(product()));
   }
 
   private void updateControls() {
-    configureVision();
     boolean idle = pendingTasks == 0 && permissionRequest == null;
     boolean editable = idle && !connected;
     setSpinnerEnabled(products, editable);
@@ -991,14 +891,12 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
     super.onStart();
     screenActive = true;
     positionControls.setActive(currentTab == TAB_CONTROL);
-    visionPanel.setActive(currentTab == TAB_VISION);
     restartPolling();
   }
 
   @Override
   protected void onStop() {
     screenActive = false;
-    visionPanel.setActive(false);
     positionControls.setActive(false);
     stopPolling();
     super.onStop();
@@ -1154,7 +1052,6 @@ public final class MainActivity extends Activity implements VisionPanel.Listener
   public void onDestroy() {
     OmniHand.setLogListener(null);
     positionControls.close();
-    visionPanel.close();
     mainHandler.removeCallbacks(logRefresh);
     stopPolling();
     unregisterReceiver(receiver);

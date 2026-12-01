@@ -58,21 +58,19 @@ USB 转 RS485 适配器须支持自动收发方向切换；本 SDK 不通过 RTS
 6. 在手势页点击卡片发送动作，或在触觉页查看实时点阵。
 7. 结束时点击 **断开 / Disconnect**。拔出设备会关闭对应连接，重新插入后重新扫描连接。
 
-示例默认右手，连接及切换产品不会自动发送动作。控制页、手势页可主动控制设备；
-标定有效且设备已连接时，进入视觉页会自动跟随，标定期间暂停。
+示例默认右手，连接及切换产品不会自动发送动作。控制页、手势页可主动控制设备。
 H3L-M 暂无适用的预设手势。连接期间扫描按钮禁用，避免改变正在使用的设备映射。
 连接后逐行显示型号、固件版本、硬件版本、电压、自由度、设备 ID 和序列号，
 字段名用灰色、数值用主文字色；O10／H3L 显示 `标准 ID (私有 ID)`。
 支持广播发现的产品先查询 ID，未取得的字段显示“未获取”。
 左右手在连接后仍可切换，复用当前连接且不发送动作。紧凑手势卡片每行三张。
 
-应用名称为 **OmniHand**，图标使用 AGILINK logo。底部导航为“设置、控制、手势、触觉、视觉、日志”：
+应用名称为 **OmniHand Sample**，图标使用 AGILINK logo。底部导航为“设置、控制、手势、触觉、日志”：
 
 - 设置：产品全称、左右手、扫描设备下拉框、小刷新图标、连接／断开按钮、设备信息及语言／外观切换。
 - 控制：每轴一行，依次为轴号、滑杆、设置数字、实际位置；支持保存动作和下拉执行。
 - 手势：只显示手势卡片。
 - 触觉：参考 Toolbox 双手触觉概览，以传感器轮廓和热区显示 raw 数据；三轴可选择 X、Y、Z 或模长。
-- 视觉：相机追踪、标定、映射及模型预览。
 - 日志：支持通讯开关、复制和清空的系统日志。
 
 数字输入后按完成／Enter 发送。普通产品在控制页可见且应用在前台时，每 300 ms 读取全轴实际位置；
@@ -115,11 +113,11 @@ O10 的 HCAN、RS485、USB 均尝试 raw 查询，是否有数据以 SDK 和固�
 
 ## 构建完整示例工程
 
-`sample/` 已配好 Gradle 7.6.6 / AGP 7.4.2，SDK 和 Vision 制品位于 `sample/maven/`。
+`sample/` 已配好 Gradle 7.6.6 / AGP 7.4.2，SDK 制品位于 `sample/maven/`。
 Gradle 按 Maven 坐标读取本地 AAR，运行依赖由 POM 自动传递。该目录可以单独复制
-使用，无需 SDK 或 Vision 源码、NDK 或 CMake。
+使用，无需 SDK 源码、NDK 或 CMake。
 
-安装 JDK 11、Android SDK Platform 34 和 Build Tools 33.0.2，配置 `JAVA_HOME`
+安装 JDK 11、Android SDK Platform 33 和 Build Tools 33.0.2，配置 `JAVA_HOME`
 与 `ANDROID_HOME` 后，在 Windows 终端执行：
 
 ```bat
@@ -141,7 +139,7 @@ sample/
 ├── gradle.properties
 ├── gradlew / gradlew.bat
 ├── gradle/wrapper/
-├── maven/com/agilink/            SDK 和 Vision 的 AAR、POM、模块元数据
+├── maven/com/agilink/            SDK 的 AAR、POM、模块元数据
 └── src/main/
 ```
 
@@ -370,17 +368,7 @@ USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验�
 可在 IDE 中作为 AAR 的 Sources 关联。内部校准、透传、H3UM 电机诊断、节点扫描、
 电机固件升级和电机速度／加速度／减速度维护接口不在 Android 公开接口中。
 
-## 视觉示例
-
-示例另有“视觉”页。CameraX 采集代码位于 Sample，独立的
-`sample/maven/com/agilink/omnihand-vision-android/` 制品提供本地识别、七姿势标定和 O10／H3L S
-角度映射。独立示例工程已带两个 AAR 和完整 Gradle 依赖；设备 SDK AAR 本身不依赖
-Vision 或 CameraX。相机预览无需连接手；标定有效且设备已连接时，进入视觉页自动跟随，
-标定期间暂停，离开本页或退到后台时停止。
-操作见[示例说明](sample/README.md)。
-Sample 内置 O10、H3L S 左右手的轻量模型，使用系统 OpenGL ES 显示映射目标姿态，
-无需下载模型，也不给两个 AAR 增加依赖。页面只显示置信度、FPS、耗时，
-一个标定按钮依次推进步骤 1–7。
+视觉追踪和标定见独立的 [OmniHand Android Toolbox](https://code.agibot.com/agilink/toolbox/omnihand_toolbox_android) 应用。
 
 ## OTA
 

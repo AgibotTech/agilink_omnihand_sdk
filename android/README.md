@@ -81,8 +81,8 @@ device ID and serial number on separate lines. Missing fields show Unavailable.
 Hand side remains selectable without reconnecting or sending motion commands.
 Compact gesture cards are arranged three per row.
 
-The app is named **OmniHand**, uses the AGILINK logo, and has six bottom tabs:
-Settings, Control, Gestures, Tactile, Vision and Log. The compact Settings page combines
+The app is named **OmniHand Sample**, uses the AGILINK logo, and has five bottom tabs:
+Settings, Control, Gestures, Tactile and Log. The compact Settings page combines
 full product names (including H3L S/M), a device dropdown with a small refresh icon,
 a single Connect/Disconnect button and device information. Model, firmware,
 hardware, voltage, DOF, device ID and serial number each occupy one line.
@@ -152,12 +152,12 @@ clear stale readings and allow subsequent polling attempts.
 
 ## Build the complete sample project
 
-`sample/` includes Gradle 7.6.6 / AGP 7.4.2 configuration and SDK/Vision Maven
+`sample/` includes Gradle 7.6.6 / AGP 7.4.2 configuration and SDK Maven
 publications in `sample/maven/`. Gradle resolves both coordinates locally and
 loads their transitive dependencies from POM metadata. Copy the directory on
-its own to build it without SDK or Vision source, NDK or CMake.
+its own to build it without SDK source, NDK or CMake.
 
-Install JDK 11, Android SDK Platform 34 and Build Tools 33.0.2, then configure
+Install JDK 11, Android SDK Platform 33 and Build Tools 33.0.2, then configure
 `JAVA_HOME` and `ANDROID_HOME`. On Windows run:
 
 ```bat
@@ -179,7 +179,7 @@ sample/
 ├── gradle.properties
 ├── gradlew / gradlew.bat
 ├── gradle/wrapper/
-├── maven/com/agilink/            SDK and Vision AAR/POM/module metadata
+├── maven/com/agilink/            SDK AAR/POM/module metadata
 └── src/main/
 ```
 
@@ -428,21 +428,7 @@ which can be attached as Sources in an IDE. Internal calibration, pass-through,
 H3UM motor diagnostics, node scanning, motor OTA and configured motor
 speed/acceleration/deceleration maintenance are excluded from the public API.
 
-## Vision sample
-
-The sample also includes a Vision tab. CameraX acquisition belongs to the sample;
-the `sample/maven/com/agilink/omnihand-vision-android/` publication provides local recognition,
-seven-pose calibration and O10 / H3L S angle mapping. Both AARs and all required
-Gradle dependencies are included in the standalone sample project. The device
-SDK AAR remains independent of Vision and CameraX. Preview does not require a
-connected hand. Following starts automatically while Vision is visible and the
-hand is connected with a valid calibration. It pauses during calibration and
-stops when leaving the page or backgrounding the app. See
-[sample guide](sample/README.md) for the camera workflow.
-The sample includes small offline O10 / H3L S models for both hands, rendered
-with platform OpenGL ES. They show mapped target poses and add no dependency
-to either AAR. The page displays confidence, FPS and latency, with a single
-calibration button advancing through Steps 1–7.
+See the [OmniHand Android Toolbox](https://code.agibot.com/agilink/toolbox/omnihand_toolbox_android) app for camera tracking and calibration.
 
 ## OTA
 

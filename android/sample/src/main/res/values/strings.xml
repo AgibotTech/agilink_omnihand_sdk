@@ -143,27 +143,4 @@
         <item>Half open</item>
         <item>Full open</item>
     </string-array>
-    <string name="tab_vision">Vision</string>
-    <string name="vision_camera_permission">Allow camera access to use vision tracking.</string>
-    <string name="vision_unsupported">Vision mapping supports OmniHand 2025 and OmniHand 3 Lite S.</string>
-    <string name="vision_confidence">Confidence</string>
-    <string name="vision_frame_rate">Frame rate</string>
-    <string name="vision_latency">Latency</string>
-    <string name="vision_confidence_value">%1$.0f%%</string>
-    <string name="vision_frame_rate_value">%1$.1f FPS</string>
-    <string name="vision_latency_value">%1$.1f ms</string>
-    <string name="vision_metric_waiting">—</string>
-    <string name="vision_capture">Next</string>
-    <string name="vision_calibrate">Calibrate</string>
-    <string name="vision_calibrated">Calibrated</string>
-    <string name="vision_not_calibrated">Not calibrated</string>
-    <string-array name="vision_poses">
-        <item>Open</item>
-        <item>Fingers together</item>
-        <item>Fist</item>
-        <item>Index pinch</item>
-        <item>Middle pinch</item>
-        <item>Ring pinch</item>
-        <item>Pinky pinch</item>
-    </string-array>
 </resources>
