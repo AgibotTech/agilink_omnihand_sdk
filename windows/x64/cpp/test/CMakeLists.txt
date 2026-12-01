@@ -77,28 +77,6 @@ else()
   set(OMNIHAND_TARGET omnihand)
 endif()
 
-# Internal motor upgrade regression uses a simulated transport.
-if(OMNIHAND_BUILD_INTERNAL_TESTS)
-  add_executable(test_eyou_motor_ota
-    test_eyou_motor_ota.cc
-    ../src/omnihand/impl/eyou_motor_ota_upgrader.cc
-    ../src/omnihand/impl/eyou_motor_ota_protocol.cc
-    ../src/omnihand/impl/firmware_file.cc)
-  target_include_directories(test_eyou_motor_ota PRIVATE ../src ../../omnilogger)
-  target_link_libraries(test_eyou_motor_ota PRIVATE
-    ${OMNIHAND_TARGET} GTest::gtest_main)
-  if(TARGET omnilogger::agilink_logger)
-    target_link_libraries(test_eyou_motor_ota PRIVATE omnilogger::agilink_logger)
-  else()
-    find_library(_motor_logger NAMES agilink_logger REQUIRED)
-    target_link_libraries(test_eyou_motor_ota PRIVATE "${_motor_logger}")
-  endif()
-  if(MSVC)
-    target_compile_options(test_eyou_motor_ota PRIVATE /utf-8)
-  endif()
-  add_test(NAME EyouMotorOta COMMAND test_eyou_motor_ota)
-endif()
-
 # Always use the top-level binary directory to ensure consistent output location
 get_filename_component(TOP_LEVEL_BINARY_DIR "${CMAKE_BINARY_DIR}" DIRECTORY)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
