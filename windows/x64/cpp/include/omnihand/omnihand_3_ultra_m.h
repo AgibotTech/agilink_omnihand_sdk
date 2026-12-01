@@ -10,6 +10,7 @@
 #ifndef AGILINK_OMNIHAND_3_ULTRA_M_H
 #define AGILINK_OMNIHAND_3_ULTRA_M_H
 
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -162,6 +163,12 @@ inline std::string H3UMErrorReportToString(const JointMotorErrorReport& report) 
   }
   return s;
 }
+
+// Whole-hand error flags and status for H3UM T1.5 only.
+struct H3UMHandDetailInfo {
+  uint32_t error_flags{};
+  HandDetailInfo status{};  // Bus voltage (mV), bus current (mA), temperature (°C).
+};
 
 /**
  * @brief OmniHand 3 Ultra M T1.3/T1.5 interface class
@@ -476,6 +483,11 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   virtual void ClearAllErrorReport() {}
   virtual void ClearErrorReport(unsigned char joint_motor_index) { (void)joint_motor_index; }
 
+  // T1.5 only. Each method sends one request and returns nullopt on failure.
+  // Status is reported in mV, mA and degrees Celsius.
+  std::optional<H3UMHandDetailInfo> GetHandDetailInfo() const;  // 0x26/0x00
+  std::optional<uint32_t> GetHandErrorFlags() const;            // 0x26/0x01
+  std::optional<HandDetailInfo> GetHandStatus() const;           // 0x26/0x02
 
  protected:
   OmniHand3UltraM() = default;
@@ -491,6 +503,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    */
   void Reset(uint8_t device_id, HandType hand_type, h3um::H3UMRevision revision);
   void OnHandTypeChanged() override;
+  virtual bool ReadHandDetailRegister(uint8_t, uint8_t*, size_t) const {
+    return false;
+  }
 
 
   /**
