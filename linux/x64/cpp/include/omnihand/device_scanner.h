@@ -23,6 +23,7 @@ namespace omnihand {
 AGIBOT_EXPORT std::vector<ScannedCanfdDeviceInfo> ScanZlgCanfdDevices();
 AGIBOT_EXPORT std::vector<ScannedCanfdDeviceInfo> ScanHcanDevices();
 // Windows: PCAN identities are device GUIDs (channel handles on older drivers).
+// macOS: MacCAN exposes USB handles; identities can change after reattachment.
 // Returns empty on Linux; use ScanSocketCanDevices() for PEAK interfaces.
 // Use the returned serial_number unchanged in CanConnectionInfo.
 AGIBOT_EXPORT std::vector<ScannedCanfdDeviceInfo> ScanPcanDevices();

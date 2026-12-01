@@ -110,7 +110,7 @@ class OmniHand3LiteTest : public ::testing::Test {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       hand_ = g_model_m
           ? agilink::omnihand::OmniHand3Lite::createHandMByPcan(
                 agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,

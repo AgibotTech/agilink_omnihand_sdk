@@ -168,3 +168,19 @@ if(BUILD_OMNI_PICKER_3)
   )
   add_test(NAME OmniPicker3Test COMMAND test_omnipicker_3)
 endif()
+
+if(APPLE)
+  get_property(_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(_target IN LISTS _test_targets)
+    get_target_property(_type ${_target} TYPE)
+    if(_type STREQUAL "EXECUTABLE")
+      set_target_properties(${_target} PROPERTIES
+        # Use the same relative paths in both trees: installed SDK libraries
+        # live in lib/, while build-tree libraries live at the build root.
+        # Avoid install-time RPATH edits, which fail on an up-to-date reinstall.
+        BUILD_WITH_INSTALL_RPATH TRUE
+        INSTALL_RPATH "@loader_path/../../../lib;@loader_path/../../..")
+      install(TARGETS ${_target} RUNTIME DESTINATION bin/omnihand/test)
+    endif()
+  endforeach()
+endif()

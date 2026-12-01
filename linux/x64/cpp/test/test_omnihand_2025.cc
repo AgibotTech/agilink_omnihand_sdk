@@ -51,6 +51,7 @@
 #include <cmath>
 #include <cstdio>
 #include <ctime>
+#include <future>
 #include <memory>
 #include <string>
 #include <thread>
@@ -244,7 +245,7 @@ class OmniHand2025Test : public ::testing::Test {
               static_cast<uint8_t>(g_channel_id));
           break;
         case Transport::kPcan:
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
           hand_ = agilink::omnihand::OmniHand2025::createHandByPcan(
               agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
               static_cast<uint8_t>(g_canfd_id),
@@ -1625,6 +1626,7 @@ int main(int argc, char** argv) {
       break;
     case Transport::kZlgcan:
     case Transport::kHcan:
+    case Transport::kPcan:
       AgilinkLogger::get().infof(TAG, "  channel=%d, canfd_id=%d", g_channel_id, g_canfd_id);
       break;
   }

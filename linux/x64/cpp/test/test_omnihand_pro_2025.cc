@@ -45,7 +45,7 @@ class OmniHandPro2025Test : public ::testing::Test {
     // Create hand instance for testing based on device type
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       hand_ = agilink::omnihand::OmniHandPro2025::createHandByPcan(
           agilink::omnihand::HandType::LEFT,
           agilink::omnihand::OmniHandPro2025::kDefaultHandDeviceId,

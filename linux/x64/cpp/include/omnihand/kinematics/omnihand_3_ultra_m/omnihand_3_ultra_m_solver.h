@@ -28,6 +28,7 @@ namespace omnihand {
 namespace h3um {
 
 enum class H3UMRevision : uint8_t {
+  UNKNOWN = 0,
   T1P3 = 20,
   T1P5 = 21,
 };

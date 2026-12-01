@@ -55,8 +55,8 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
   static std::unique_ptr<OmniHand3Lite> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
-#ifdef _WIN32
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3Lite> createHandByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -68,7 +68,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
 
-  // Windows PCAN-Basic; initialization failure returns nullptr.
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3Lite> createHandMByPcan(
       HandType hand_type, uint8_t hand_device_id,
       uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
@@ -81,6 +81,7 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       CommunicationLogOptions log_options = {});
 #endif
 
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -128,9 +129,10 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @param hand_type Hand type (left/right)
@@ -208,19 +210,23 @@ class AGIBOT_EXPORT OmniHand3Lite : public OmniHand, public ITactileSensor1DU16 
    * @param baud_rate Baud rate (default 460800)
    * @return A unique pointer to OmniHand3Lite instance
    */
+#ifndef __ANDROID__
   static std::unique_ptr<OmniHand3Lite> createHandByRs485(
       HandType hand_type,
       uint8_t hand_device_id,
       const std::string& serial_port,
       uint32_t baud_rate = 460800,
       CommunicationLogOptions log_options = {});
+#endif
 
+#ifndef __ANDROID__
   static std::unique_ptr<OmniHand3Lite> createHandMByRs485(
       HandType hand_type,
       uint8_t hand_device_id,
       const std::string& serial_port,
       uint32_t baud_rate = 460800,
       CommunicationLogOptions log_options = {});
+#endif
 
   h3l::H3LModel GetModel() const { return model_; }
 

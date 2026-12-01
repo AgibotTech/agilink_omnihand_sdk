@@ -150,7 +150,7 @@ std::unique_ptr<oh::OmniPicker3> CreateHandForTransport() {
                                            static_cast<uint8_t>(g_canfd_id),
                                            static_cast<uint8_t>(g_channel_id));
     case CanfdTransport::kPcan:
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       return agilink::omnihand::OmniPicker3::createHandByPcan(
           kFactoryHandType, device_id, static_cast<uint8_t>(g_canfd_id),
           static_cast<uint8_t>(g_channel_id));

@@ -151,7 +151,7 @@ std::shared_ptr<agilink::omnihand::DeviceContext> MakeContext() {
   context->device_id = g_options.device_id;
   if (g_options.device == "hcan" || g_options.device == "zlgcan"
       || g_options.device == "pcan") {
-#ifndef _WIN32
+#if !defined(_WIN32) && !defined(__APPLE__)
     if (g_options.device == "pcan") {
       throw std::invalid_argument("On Linux use -d socketcan --can-if can0 for PCAN");
     }

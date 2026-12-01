@@ -55,7 +55,7 @@ class OmniHand3UltraMTest : public ::testing::Test {
   void SetUp() override {
     std::string device_type = GetDeviceType();
     if (device_type == "pcan") {
-#ifdef _WIN32
+#if defined(_WIN32) || defined(__APPLE__)
       hand_ = agilink::omnihand::OmniHand3UltraM::createHandByPcan(
           g_hand_type, g_device_id, g_can_device_index, g_can_channel);
       AgilinkLogger::get().infof(TAG, "Using PCAN device");
