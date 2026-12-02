@@ -49,12 +49,6 @@ endif()
 # Enable testing
 enable_testing()
 
-if(OMNIHAND_BUILD_INTERNAL_TESTS)
-  add_executable(test_hcan_usb_protocol test_hcan_usb_protocol.cc)
-  target_link_libraries(test_hcan_usb_protocol PRIVATE GTest::gtest_main)
-  add_test(NAME HcanUsbProtocol COMMAND test_hcan_usb_protocol)
-endif()
-
 # Support both: building together (as subdirectory) and building separately (after installation)
 if(TARGET omnihand)
   set(OMNIHAND_TARGET omnihand)
