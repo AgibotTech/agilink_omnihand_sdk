@@ -6,16 +6,11 @@ from sensor_msgs.msg import JointState
 
 NUM_JOINTS = 4
 
-# Motor tick per joint [axis_1, axis_2, axis_3, axis_4], range 0~4095.
-# Raw motor tick examples, independent of the SDK gesture enum.
-POSE_OPEN = {
-    'right': [4095, 4095, 4095, 4095],
-    'left': [0, 4095, 4095, 0],
-}
-POSE_CLOSE = {
-    'right': [1500, 1500, 2900, 400],
-    'left': [2595, 1500, 2900, 3695],
-}
+# H3L-S OPEN/SIDE_FIST presets from OmniHand3LiteSolver, in radians.
+# Joint order: MRP PIP, index PIP, thumb PIP, thumb ABAD.
+# Both hands share joint angles; the SDK handles motor direction differences.
+POSE_OPEN = [0.000000, 0.000000, 0.000000, 0.000944]
+POSE_CLOSE = [1.396000, 1.396000, 0.655001, 0.525945]
 
 
 class JointCmdNode(Node):
@@ -40,33 +35,30 @@ class JointCmdNode(Node):
 
         self.timer = self.create_timer(1.5, self.publish_joint_cmd)
 
-        if hand_side not in POSE_OPEN:
+        if hand_side not in ('left', 'right'):
             raise ValueError(f"hand_side must be 'left' or 'right', got {hand_side!r}")
 
         self.get_logger().info(
             f"{product}/{hand_side} joint_cmd started "
-            f"(H3L, {NUM_JOINTS} DOF, position = motor tick 0~4095)"
+            f"(H3L-S, {NUM_JOINTS} DOF, position = rad, open/side fist loop)"
         )
     
-    def _make_msg(self, positions: list[int]) -> JointState:
+    def _make_msg(self, positions: list[float]) -> JointState:
         msg = JointState()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.position = [float(p) for p in positions]
         return msg
 
     def publish_joint_cmd(self):
-        side = self.hand_side
-        pose_open = POSE_OPEN[side]
-        pose_close = POSE_CLOSE[side]
-        self.publisher.publish(self._make_msg(pose_open))
+        self.publisher.publish(self._make_msg(POSE_OPEN))
         time.sleep(0.5)
-        self.publisher.publish(self._make_msg(pose_close))
+        self.publisher.publish(self._make_msg(POSE_CLOSE))
 
     
     def callback(self, msg:JointState) -> None:
         self.get_logger().info(
             f'{self.product}/{self.hand_side} joint_states '
-            f'(stamp={msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d}, tick): '
+            f'(stamp={msg.header.stamp.sec}.{msg.header.stamp.nanosec:09d}, rad): '
             f'{[round(p, 3) for p in msg.position]}')
 
 def main(args=None):
