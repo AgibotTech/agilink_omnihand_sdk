@@ -391,6 +391,22 @@ TEST_F(OmniHand2025Test, GetVendorInfo) {
 // Device ID Tests
 // ============================================================================
 
+TEST_F(OmniHand2025Test, GetHardwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetHardwareVersion();
+  EXPECT_EQ(version, vendor.hardwareVersion);
+}
+
+TEST_F(OmniHand2025Test, GetFirmwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetFirmwareVersion();
+  EXPECT_EQ(version, vendor.softwareVersion);
+}
+
 TEST_F(OmniHand2025Test, GetDeviceInfo) {
   RequireDevice();
 
