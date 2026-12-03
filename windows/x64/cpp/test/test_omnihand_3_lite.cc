@@ -387,6 +387,22 @@ TEST_F(OmniHand3LiteTest, GetVendorInfo) {
 }
 
 // Test device info
+TEST_F(OmniHand3LiteTest, GetHardwareVersion) {
+  ASSERT_TRUE(hand_->Init());
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetHardwareVersion();
+  EXPECT_EQ(version, vendor.hardwareVersion);
+}
+
+TEST_F(OmniHand3LiteTest, GetFirmwareVersion) {
+  ASSERT_TRUE(hand_->Init());
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetFirmwareVersion();
+  EXPECT_EQ(version, vendor.softwareVersion);
+}
+
 TEST_F(OmniHand3LiteTest, GetDeviceInfo) {
   ASSERT_TRUE(hand_->Init()) << "Failed to initialize device";
   auto device_info = hand_->GetDeviceInfo();

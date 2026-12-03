@@ -329,6 +329,22 @@ TEST_F(OmniPicker3Test, GetVendorInfo) {
   EXPECT_EQ(vendor_info.dof, kDoF);
 }
 
+TEST_F(OmniPicker3Test, GetHardwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetHardwareVersion();
+  EXPECT_EQ(version, vendor.hardwareVersion);
+}
+
+TEST_F(OmniPicker3Test, GetFirmwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetFirmwareVersion();
+  EXPECT_EQ(version, vendor.softwareVersion);
+}
+
 TEST_F(OmniPicker3Test, GetDeviceInfo) {
   RequireDevice();
 
