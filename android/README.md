@@ -1,4 +1,4 @@
-# OmniHand Android SDK 1.1.12 (Java)
+# OmniHand Android SDK 1.1.13 (Java)
 
 [中文说明](README_zh_cn.md)
 
@@ -21,7 +21,7 @@ access or root permission is required.
 
 | File or directory | Purpose |
 | --- | --- |
-| `omnihand-android-1.1.12.aar` | SDK for application integration |
+| `omnihand-android-1.1.13.aar` | SDK for application integration |
 | `maven/` | Local Maven repository, dependency metadata and sources JAR |
 | `OmniHand.apk` | Installable debug sample |
 | `sample/` | Complete Java project with Gradle Wrapper, dependencies, AAR and sources |
@@ -187,7 +187,7 @@ sample/
 
 ### Configure the application
 
-Copy `omnihand-android-1.1.12.aar` into `app/libs/`. Merge the following
+Copy `omnihand-android-1.1.13.aar` into `app/libs/`. Merge the following
 into the application module's **`app/build.gradle`**:
 
 ```groovy
@@ -208,7 +208,7 @@ android {
 }
 
 dependencies {
-    implementation files('libs/omnihand-android-1.1.12.aar')
+    implementation files('libs/omnihand-android-1.1.13.aar')
 }
 ```
 
@@ -264,7 +264,7 @@ Then add to **`app/build.gradle`**:
 
 ```groovy
 dependencies {
-    implementation 'com.agilink:omnihand-android:1.1.12'
+    implementation 'com.agilink:omnihand-android:1.1.13'
 }
 ```
 
@@ -423,7 +423,7 @@ initialize the tactile point map before querying tactile data. Select operations
 supported by the product and firmware; OP1 has its own control operation.
 
 Complete Java declarations and comments are in the
-[sources JAR](maven/com/agilink/omnihand-android/1.1.12/omnihand-android-1.1.12-sources.jar),
+[sources JAR](maven/com/agilink/omnihand-android/1.1.13/omnihand-android-1.1.13-sources.jar),
 which can be attached as Sources in an IDE. Internal calibration, pass-through,
 H3UM motor diagnostics, node scanning, motor OTA and configured motor
 speed/acceleration/deceleration maintenance are excluded from the public API.

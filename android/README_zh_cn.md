@@ -1,4 +1,4 @@
-# OmniHand Android SDK 1.1.12（Java）
+# OmniHand Android SDK 1.1.13（Java）
 
 [English](README.md)
 
@@ -20,7 +20,7 @@ H3UM、OP3、OP1；串口支持范围见下表。
 
 | 文件或目录 | 用途 |
 | --- | --- |
-| `omnihand-android-1.1.12.aar` | 接入应用的 SDK |
+| `omnihand-android-1.1.13.aar` | 接入应用的 SDK |
 | `maven/` | 同一 SDK 的本地 Maven 仓库，含依赖声明及源码 JAR |
 | `OmniHand.apk` | 可直接安装的调试示例 |
 | `sample/` | 完整 Java 示例工程，含 Gradle Wrapper、依赖配置、AAR 和源码 |
@@ -147,7 +147,7 @@ sample/
 
 ### 1. 配置应用
 
-将 `omnihand-android-1.1.12.aar` 复制到应用的 `app/libs/`。
+将 `omnihand-android-1.1.13.aar` 复制到应用的 `app/libs/`。
 在应用模块的 **`app/build.gradle`** 中合并以下配置：
 
 ```groovy
@@ -168,7 +168,7 @@ android {
 }
 
 dependencies {
-    implementation files('libs/omnihand-android-1.1.12.aar')
+    implementation files('libs/omnihand-android-1.1.13.aar')
 }
 ```
 
@@ -219,7 +219,7 @@ dependencyResolutionManagement {
 
 ```groovy
 dependencies {
-    implementation 'com.agilink:omnihand-android:1.1.12'
+    implementation 'com.agilink:omnihand-android:1.1.13'
 }
 ```
 
@@ -364,7 +364,7 @@ USB 重枚举问题。通信、断开及 OTA 仍需在目标 Android 设备验�
 选择接口，OP1 使用自己的控制接口。
 
 完整 Java 声明和注释位于
-[源码 JAR](maven/com/agilink/omnihand-android/1.1.12/omnihand-android-1.1.12-sources.jar)，
+[源码 JAR](maven/com/agilink/omnihand-android/1.1.13/omnihand-android-1.1.13-sources.jar)，
 可在 IDE 中作为 AAR 的 Sources 关联。内部校准、透传、H3UM 电机诊断、节点扫描、
 电机固件升级和电机速度／加速度／减速度维护接口不在 Android 公开接口中。
 

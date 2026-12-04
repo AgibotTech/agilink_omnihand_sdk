@@ -1,6 +1,6 @@
 # OmniHand Java sample / Java 示例
 
-SDK: **1.1.12**. Packaged ABIs / 本包 ABI：**arm64-v8a**。
+SDK: **1.1.13**. Packaged ABIs / 本包 ABI：**arm64-v8a**。
 
 ## 中文
 
