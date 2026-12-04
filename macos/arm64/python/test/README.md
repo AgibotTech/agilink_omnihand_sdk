@@ -1,0 +1,130 @@
+# Python Unit Tests
+
+This directory contains unit tests for the AGILINK OmniHand SDK Python interface, using pytest framework.
+
+**API note:** O10 factory parameters such as `hand_device_id`, `canfd_device_id`, and `canfd_channel_id` are passed as Python `int` and forwarded to C++ as `uint8_t` (see `release/doc/en/API_PYTHON_O10.md`).
+
+## Requirements
+
+Install pytest:
+
+```bash
+pip install pytest
+```
+
+## Running Tests
+
+### Run all tests
+
+```bash
+cd python/test
+pytest -v
+```
+
+### Run tests for a specific product
+
+The O10 test file (`test_omnihand_2025.py`) is transport-unified (CANFD + USB/RS485), mirroring `cpp/test/test_omnihand_2025.cc`:
+
+```bash
+# O10 tests (default: zlgcan; -d selects the transport)
+pytest -v test_omnihand_2025.py
+python3 test_omnihand_2025.py -f 0
+python3 test_omnihand_2025.py -d hcan -c 0 -i 0
+python3 test_omnihand_2025.py -d socketcan --can-if can0
+python3 test_omnihand_2025.py -d usb -p /dev/ttyACM0
+python3 test_omnihand_2025.py -d rs485 -p /dev/ttyUSB0
+
+# With pytest, configure via environment variables:
+OMNIHAND_DEVICE_TYPE=usb OMNIHAND_USB_PORT=/dev/ttyACM0 pytest -v test_omnihand_2025.py
+OMNIHAND_DEVICE_TYPE=rs485 OMNIHAND_RS485_PORT=/dev/ttyUSB0 pytest -v test_omnihand_2025.py
+
+# O12 tests (default: zlgcan; supports zlgcan, hcan, and Linux SocketCAN)
+pytest -v test_omnihand_pro_2025.py
+python3 test_omnihand_pro_2025.py -d hcan -i 0 -c 0
+python3 test_omnihand_pro_2025.py -d socketcan --can-if can0
+python3 test_omnihand_pro_2025.py -f 0
+OMNIHAND_DEVICE_TYPE=hcan pytest -v test_omnihand_pro_2025.py
+
+# H3L unified transport tests (default: zlgcan)
+pytest -v test_omnihand_3_lite.py
+python3 test_omnihand_3_lite.py -d hcan -c 0 -i 0
+python3 test_omnihand_3_lite.py -d socketcan --can-if can0
+python3 test_omnihand_3_lite.py -d rs485 -p /dev/ttyUSB0 -b 460800
+python test_omnihand_3_lite.py -d rs485 -P COM7 -b 460800
+
+# With pytest, select the H3L transport through environment variables
+OMNIHAND_DEVICE_TYPE=hcan pytest -v test_omnihand_3_lite.py
+OMNIHAND_DEVICE_TYPE=rs485 OMNIHAND_RS485_PORT=/dev/ttyUSB0 pytest -v test_omnihand_3_lite.py
+
+# H3L defaults match gtest: fresh device per case, 5 ms interval, 100 ms timeout
+python3 test_omnihand_3_lite.py -d hcan --request-interval 5 --model s
+
+# H3UM tests (automatically detect T1.3/T1.5; device ID defaults to 0)
+pytest -sv test_omnihand_3_ultra_m.py
+python3 test_omnihand_3_ultra_m.py -d zlgcan -i 0 -c 1 --hand right
+python3 test_omnihand_3_ultra_m.py -d hcan -i 0 -c 0 --device-id 0
+python3 test_omnihand_3_ultra_m.py -d socketcan --can-if can0
+
+# OP3 unified transport tests (device ID is addressed but never modified)
+pytest -v test_omnipicker_3.py
+python3 test_omnipicker_3.py -d hcan -c 0 -i 0
+python3 test_omnipicker_3.py -d socketcan --can-if can0
+python3 test_omnipicker_3.py -d rs485 -p /dev/ttyUSB0 -b 460800
+python test_omnipicker_3.py -d rs485 -P COM7 -b 460800
+```
+
+**Note**: 
+- When running directly with Python, the `-f` parameter specifies the request interval in milliseconds (0-100ms for CAN, 0-500ms for USB). Use `0` to disable interval limiting.
+- When using `pytest` directly, use environment variable: `OMNIHAND_REQUEST_INTERVAL=0 pytest -v test_omnihand_2025.py`
+- Running tests directly with Python automatically enables verbose mode (`-v`) to show detailed test results.
+
+### Verbose output
+
+```bash
+pytest -v
+```
+
+### Show print statements
+
+```bash
+pytest -s
+```
+
+## Test Structure
+
+The tests are organized similar to the C++ gtest structure:
+
+- **test_omnihand_2025.py**: Unified transport tests (CANFD + USB/RS485) for OmniHand 2025 (O10, 10 DOF), merged from the former `test_omnihand_2025_canfd.py` / `test_omnihand_2025_usb.py`
+- **test_omnihand_pro_2025.py**: Tests for OmniHand Pro 2025 (O12, 12 DOF)
+- **test_omnihand_3_lite.py**: Unified ZLG/HCAN/SocketCAN/RS485 tests for OmniHand 3 Lite (H3L, 4 DOF)
+- **test_omnihand_3_ultra_m.py**: ZLG/HCAN/SocketCAN hardware tests for H3UM T1.3/T1.5 (20/21 DOF). Motion tests use the SDK SIDE_FIST/OPEN presets; tactile tests read whole-hand XYZ/uint16 data according to the detected revision. Set `OMNIHAND_DEVICE_ID` when addressing a specific hand through pytest.
+
+H3UM defaults to the left hand. Select the physical hand with `--hand right`
+(`--hand-type right` also works), or `OMNIHAND_HAND_TYPE=right` when using pytest.
+- **test_omnipicker_3.py**: Unified ZLG/HCAN/SocketCAN/RS485 non-destructive tests for OmniPicker 3 (OP3, 1 DOF)
+
+## Test Coverage
+
+Each test file covers:
+
+- Factory methods (create_hand)
+- Initialization
+- Vendor and device information
+- Device ID setting (with proper cleanup)
+- Joint angle control
+- Control mode (read-only)
+- Tactile sensors (product-specific)
+- Error reports
+- Temperature reports
+- Current reports
+- Kinematics solver
+
+## Notes
+
+- Tests require hardware to be connected
+- Tests will skip if device initialization fails
+- Tests handle timeouts gracefully (skip instead of fail)
+
+## More Information
+
+- [中文文档](README_zh_cn.md)

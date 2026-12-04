@@ -82,6 +82,18 @@ else()
   set(TEST_OUTPUT_DIR "${CMAKE_BINARY_DIR}/bin/omnihand/test")
 endif()
 
+# Communication latency stress test (two 10-second phases).
+add_executable(test_communication_stress test_communication_stress.cc)
+target_link_libraries(test_communication_stress PRIVATE ${OMNIHAND_TARGET} GTest::gtest)
+foreach(product OMNIHAND_3_LITE OMNIHAND_3_ULTRA_M OMNI_PICKER_3)
+  if(BUILD_${product})
+    target_compile_definitions(test_communication_stress PRIVATE BUILD_${product})
+  endif()
+endforeach()
+set_target_properties(test_communication_stress PROPERTIES
+  RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}")
+add_test(NAME CommunicationStressTest COMMAND test_communication_stress)
+
 # OmniHand 2025 (O10) Tests - Combined USB/CANFD (legacy)
 add_executable(test_omnihand_2025 test_omnihand_2025.cc)
 target_link_libraries(
@@ -155,4 +167,20 @@ if(BUILD_OMNI_PICKER_3)
     RUNTIME_OUTPUT_DIRECTORY "${TEST_OUTPUT_DIR}"
   )
   add_test(NAME OmniPicker3Test COMMAND test_omnipicker_3)
+endif()
+
+if(APPLE)
+  get_property(_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+  foreach(_target IN LISTS _test_targets)
+    get_target_property(_type ${_target} TYPE)
+    if(_type STREQUAL "EXECUTABLE")
+      set_target_properties(${_target} PROPERTIES
+        # Use the same relative paths in both trees: installed SDK libraries
+        # live in lib/, while build-tree libraries live at the build root.
+        # Avoid install-time RPATH edits, which fail on an up-to-date reinstall.
+        BUILD_WITH_INSTALL_RPATH TRUE
+        INSTALL_RPATH "@loader_path/../../../lib;@loader_path/../../..")
+      install(TARGETS ${_target} RUNTIME DESTINATION bin/omnihand/test)
+    endif()
+  endforeach()
 endif()

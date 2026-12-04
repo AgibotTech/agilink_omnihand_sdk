@@ -41,7 +41,7 @@ def main():
     parser.add_argument(
         "-d",
         "--device",
-        choices=["zlgcan", "hcan", "socketcan"],
+        choices=["zlgcan", "hcan", "pcan", "socketcan"],
         default="zlgcan",
         help="CAN device type (default: zlgcan)",
     )
@@ -111,7 +111,14 @@ def main():
     # target_positions = target_positions[:num_joints]
 
     try:
-        if args.device == "hcan":
+        if args.device == "pcan":
+            hand = OmniHand3Lite.create_hand_by_pcan(
+                hand_type=HandType.LEFT,
+                hand_device_id=OmniHand3Lite.kDefaultHandDeviceId,
+                canfd_device_id=args.canfd_device_id,
+                canfd_channel_id=args.canfd_channel_id,
+            )
+        elif args.device == "hcan":
             hand = OmniHand3Lite.create_hand_by_hcan(
                 hand_type=HandType.LEFT,
                 hand_device_id=OmniHand3Lite.kDefaultHandDeviceId,

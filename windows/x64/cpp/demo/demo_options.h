@@ -45,6 +45,17 @@ inline bool Contains(std::initializer_list<std::string_view> values,
   return std::find(values.begin(), values.end(), value) != values.end();
 }
 
+inline std::string_view DefaultDevice(
+    std::initializer_list<std::string_view> devices) {
+  const auto first = *devices.begin();
+#ifdef __APPLE__
+  if (first == "zlgcan" && Contains(devices, "pcan")) {
+    return "pcan";
+  }
+#endif
+  return first;
+}
+
 inline bool HelpRequested(int argc, char** argv) {
   if (argc == 1) {
     return true;
@@ -65,17 +76,28 @@ inline void PrintUsage(const char* program,
   std::cout << "Usage: " << program << " [options]\n"
             << "  -d, --device NAME  Transport:";
   for (const auto device : devices) {
+#if !defined(_WIN32) && !defined(__APPLE__)
+    if (device == "pcan") {
+      continue;
+    }
+#endif
+#ifdef __APPLE__
+    if (device == "zlgcan" || device == "socketcan") {
+      continue;
+    }
+#endif
     std::cout << ' ' << device;
   }
   std::cout
-      << " (default: " << *devices.begin() << ")\n"
+      << " (default: " << DefaultDevice(devices) << ")\n"
       << "  --hand SIDE        left | right | both (default: left)\n"
       << "  --device-id ID     Target ID [" << (default_id == 0 ? 0 : 1)
       << ",127]; never writes device ID\n"
       << "  -f MS              Request interval after connection\n"
       << "  -t MS              Receive timeout after connection\n"
       << "  -v, --verbose      Print raw communication frames\n";
-  if (Contains(devices, "zlgcan") || Contains(devices, "hcan")) {
+  if (Contains(devices, "zlgcan") || Contains(devices, "hcan") ||
+      Contains(devices, "pcan")) {
     std::cout << "  -i INDEX           CAN adapter index (default: 0)\n"
               << "  -c CHANNEL         CAN channel index (default: 0)\n"
               << "  --serial SERIAL    Select CAN adapter by serial, not -i\n"
@@ -111,7 +133,7 @@ inline Options ParseOptions(int argc, char** argv,
                             std::initializer_list<std::string_view> extras = {},
                             uint8_t default_id = 1) {
   Options options;
-  options.device = *devices.begin();
+  options.device = DefaultDevice(devices);
   options.device_id = default_id;
   // Resolve the transport first so option order does not change port handling.
   for (int i = 1; i < argc; ++i) {
@@ -126,12 +148,22 @@ inline Options ParseOptions(int argc, char** argv,
   if (!Contains(devices, options.device)) {
     throw std::invalid_argument("Unsupported transport: " + options.device);
   }
-#ifndef __linux__
+#ifdef __linux__
+  if (options.device == "pcan") {
+    throw std::invalid_argument("On Linux use -d socketcan --can-if can0 for PCAN");
+  }
+#else
   if (options.device == "socketcan") {
     throw std::invalid_argument("SocketCAN is only supported on Linux");
   }
 #endif
-  const bool can = options.device == "zlgcan" || options.device == "hcan";
+#ifdef __APPLE__
+  if (options.device == "zlgcan") {
+    throw std::invalid_argument("On macOS select -d hcan, pcan, usb or rs485");
+  }
+#endif
+  const bool can = options.device == "zlgcan" || options.device == "hcan" ||
+                   options.device == "pcan";
   const bool serial = options.device == "rs485" || options.device == "usb";
   const bool socketcan = options.device == "socketcan";
   bool index_set = false;
@@ -239,12 +271,16 @@ inline std::shared_ptr<agilink::omnihand::DeviceContext> MakeContext(
                            : agilink::omnihand::HandType::LEFT;
   context->device_id = options.device_id;
   context->show_data_details = options.verbose;
-  if (options.device == "zlgcan" || options.device == "hcan") {
+  if (options.device == "zlgcan" || options.device == "hcan" ||
+                   options.device == "pcan") {
     agilink::omnihand::CanConnectionInfo can;
     can.adapter =
         options.device == "hcan"
             ? agilink::omnihand::CanConnectionInfo::UsbCanAdapter::HCAN
             : agilink::omnihand::CanConnectionInfo::UsbCanAdapter::ZLG;
+    if (options.device == "pcan") {
+      can.adapter = agilink::omnihand::CanConnectionInfo::UsbCanAdapter::PCAN;
+    }
     can.adapter_index = options.adapter_index;
     can.channel = static_cast<uint8_t>(
         options.channel + (second && options.second_serial.empty() ? 1 : 0));

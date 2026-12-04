@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_control">控制</string>
+    <string name="choose_action">已保存动作</string>
+    <string name="save_action">保存</string>
+    <string name="axis_name">轴 %1$d</string>
+    <string name="axis_target">轴 %1$d 设置位置</string>
+    <string name="axis_actual">轴 %1$d 实际位置</string>
+    <string name="position_invalid">请输入 %1$s 到 %2$s 之间的数值</string>
+    <string name="axis_position">轴 %1$d · %2$s</string>
+    <string name="position_unavailable">位置控制暂不可用，请查看系统日志。</string>
+    <string name="action_name">动作名称</string>
+    <string name="action_name_required">请输入动作名称</string>
+    <string name="action_save_failed">保存失败，请查看系统日志。</string>
+    <string name="tab_tactile">触觉</string>
+    <string name="result_value">%1$s</string>
+    <string name="refresh">刷新</string>
+    <string name="tactile_waiting">正在读取触觉…</string>
+    <string name="tactile_unsupported">当前产品没有 raw 触觉接口</string>
+    <string name="tactile_failed">未收到触觉回复，正在重试… 灰色点表示等待数据。</string>
+    <string name="tactile_legend">原始值 · 自动色阶</string>
+    <string name="tactile_points">%1$d 点 · 峰值 %2$.0f</string>
+    <string name="tactile_waiting_points">%1$d 点 · 等待数据</string>
+    <string name="tactile_sensor">传感器 %1$d</string>
+    <string name="sensor_side_a">A 面</string>
+    <string name="sensor_side_b">B 面</string>
+    <string-array name="sensor_names">
+        <item>全部</item>
+        <item>拇指</item>
+        <item>食指</item>
+        <item>中指</item>
+        <item>无名指</item>
+        <item>小指</item>
+        <item>掌心</item>
+        <item>手背</item>
+    </string-array>
+    <string name="tab_log">日志</string>
+    <string name="tab_gestures">手势</string>
+    <string name="tab_settings">设置</string>
+    <string name="product">产品</string>
+    <string name="model">型号</string>
+    <string name="hand_side">左右手</string>
+    <string name="left_hand">左手</string>
+    <string name="right_hand">右手</string>
+    <string name="devices">设备</string>
+    <string name="no_devices">未发现设备</string>
+    <string name="scan_devices">扫描设备</string>
+    <string name="scan_hint">接入 USB / OTG 设备后，点击扫描。</string>
+    <string name="scanning">正在扫描…</string>
+    <string name="found_devices">找到 %1$d 个通道或端口</string>
+    <string name="connect">连接</string>
+    <string name="disconnect">断开</string>
+    <string name="connected">已连接</string>
+    <string name="disconnected">未连接</string>
+    <string name="serial_protocol">串口协议</string>
+    <string name="system_log">系统日志</string>
+    <string name="log_communication">通讯</string>
+    <string name="copy">复制</string>
+    <string name="log_copied">日志已复制</string>
+    <string name="clear">清空</string>
+    <string name="log_empty">暂无日志</string>
+    <string-array name="device_info_labels">
+        <item>设备型号</item>
+        <item>固件版本</item>
+        <item>硬件版本</item>
+        <item>供电电压</item>
+        <item>自由度</item>
+        <item>设备 ID</item>
+        <item>序列号</item>
+    </string-array>
+    <string name="read_positions">读取位置</string>
+    <string name="read_info">读取信息</string>
+    <string name="connect_first">请先连接设备</string>
+    <string name="no_gestures">H3L-M 暂无预设手势</string>
+    <string name="language">语言</string>
+    <string name="appearance">外观</string>
+    <string name="light">浅色</string>
+    <string name="dark">深色</string>
+    <string name="device_changed">设备已变化，请重新扫描。</string>
+    <string name="usb_permission">请允许 USB 访问权限。</string>
+    <string name="permission_denied">USB 未授权或设备已拔出。</string>
+    <string name="device_removed">设备已拔出，重新接入后请扫描连接。</string>
+    <string name="hand_changed">已切换左右手</string>
+    <string name="gesture_sent">手势已发送</string>
+    <string name="positions">位置：%1$s</string>
+    <string name="operation_failed">操作失败：%1$s</string>
+    <string name="unavailable">未获取</string>
+    <string name="info_unavailable">设备信息未获取</string>
+    <string name="info_format">设备型号  %1$s\n固件版本  %2$s\n硬件版本  %3$s\n供电电压  %4$s\n自由度  %5$s\n设备 ID  %6$s\n序列号  %7$s</string>
+    <string-array name="o10_gestures">
+        <item>全零位</item>
+        <item>张开手</item>
+        <item>拳头 1</item>
+        <item>拳头 2</item>
+        <item>OK</item>
+        <item>单手比心</item>
+        <item>点赞</item>
+        <item>我爱你</item>
+        <item>数字 1</item>
+        <item>数字 2</item>
+        <item>数字 3</item>
+        <item>数字 4</item>
+        <item>数字 6</item>
+        <item>数字 8</item>
+        <item>双手比心 1</item>
+        <item>双手比心 2</item>
+        <item>双手比心 3</item>
+        <item>扣握</item>
+    </string-array>
+    <string-array name="h3l_gestures">
+        <item>打开</item>
+        <item>OK</item>
+        <item>单手比心</item>
+        <item>点赞</item>
+        <item>侧握拳</item>
+        <item>正握拳</item>
+        <item>祈祷</item>
+        <item>双手比心 1</item>
+        <item>双手比心 2</item>
+        <item>双手比心 3</item>
+        <item>指向</item>
+        <item>作揖</item>
+        <item>告别</item>
+        <item>数字 1</item>
+        <item>数字 3</item>
+        <item>数字 4</item>
+        <item>数字 7</item>
+        <item>数字 8</item>
+    </string-array>
+    <string-array name="o12_gestures">
+        <item>张开手</item>
+        <item>握拳</item>
+        <item>装箱</item>
+    </string-array>
+    <string-array name="h3um_gestures">
+        <item>正握拳</item>
+        <item>侧握拳</item>
+        <item>比心</item>
+        <item>打开</item>
+    </string-array>
+    <string-array name="picker_gestures">
+        <item>零位</item>
+        <item>半开</item>
+        <item>全开</item>
+    </string-array>
+</resources>

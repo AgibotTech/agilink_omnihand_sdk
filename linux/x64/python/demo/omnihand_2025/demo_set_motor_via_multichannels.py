@@ -7,12 +7,15 @@ from omnihand import OmniHand2025, Finger, ControlMode, HandType, OmniHand2025Ge
 
 def main():
     parser = argparse.ArgumentParser(description='Control multiple hands via multiple channels')
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan'], default='zlgcan',
                         help='CAN device type: zlgcan (ZLG USB CANFD) or hcan (HCAN USB CANFD), default: zlgcan')
     args = parser.parse_args()
     
     # Create hand instances based on device type
-    if args.device == 'hcan':
+    if args.device == 'pcan':
+        left_hand = OmniHand2025.create_hand_by_pcan(canfd_device_id=0, hand_type=HandType.LEFT, canfd_channel_id=0)
+        right_hand = OmniHand2025.create_hand_by_pcan(canfd_device_id=0, hand_type=HandType.RIGHT, canfd_channel_id=1)
+    elif args.device == 'hcan':
         left_hand = OmniHand2025.create_hand_by_hcan(canfd_device_id=0, hand_type=HandType.LEFT, canfd_channel_id=0)
         right_hand = OmniHand2025.create_hand_by_hcan(canfd_device_id=0, hand_type=HandType.RIGHT, canfd_channel_id=1)
     else:  # default: zlgcan

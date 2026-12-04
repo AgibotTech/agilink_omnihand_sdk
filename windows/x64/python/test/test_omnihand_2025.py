@@ -8,14 +8,14 @@ Merged from test_omnihand_2025.py / test_omnihand_2025_canfd.py /
 test_omnihand_2025_usb.py.
 
 Transport is selected with -d (or OMNIHAND_DEVICE_TYPE):
-  zlgcan | hcan | socketcan | usb | rs485   (default: zlgcan)
+  zlgcan | hcan | pcan | socketcan | usb | rs485   (default: zlgcan)
 
 Usage:
   python3 test_omnihand_2025.py [options]
   OMNIHAND_DEVICE_TYPE=hcan python3 -m pytest test_omnihand_2025.py
 
 Common options:
-  -d TRANSPORT   Backend: zlgcan | hcan | socketcan | usb | rs485
+  -d TRANSPORT   Backend: zlgcan | hcan | pcan | socketcan | usb | rs485
                  (default: zlgcan)
   -f INTERVAL    Request interval ms. CAN default 5 (max 100), USB/RS485
                  default 500 (max 500). 0 disables interval limiting.
@@ -23,8 +23,8 @@ Common options:
                  omitted, only discover/cache current IDs; no ID is written.
 
 CAN options (zlgcan / hcan / socketcan):
-  -c CHANNEL     CAN channel index (zlgcan/hcan), default 0
-  -i CANFD_ID    Adapter device index (zlgcan/hcan), default 0
+  -c CHANNEL     CAN channel index (zlgcan/hcan/pcan), default 0
+  -i CANFD_ID    Adapter device index (zlgcan/hcan/pcan), default 0
   --can-if IF    SocketCAN interface name (socketcan), default can0
 
 USB/RS485 options:
@@ -68,7 +68,7 @@ from omnihand import OmniHand2025, Finger, HandType
 # ---------------------------------------------------------------------------
 # Configuration (env vars take priority over defaults, CLI args parsed below)
 # ---------------------------------------------------------------------------
-CAN_TRANSPORTS = ("zlgcan", "hcan", "socketcan")
+CAN_TRANSPORTS = ("zlgcan", "hcan", "pcan", "socketcan")
 TRANSPORTS = CAN_TRANSPORTS + ("usb", "rs485")
 
 DEVICE_TYPE = "zlgcan"
@@ -175,7 +175,14 @@ def serial_port():
 @pytest.fixture(scope="session")
 def hand():
     """Create one OmniHand 2025 instance for the selected transport."""
-    if DEVICE_TYPE == "hcan":
+    if DEVICE_TYPE == "pcan":
+        h = OmniHand2025.create_hand_by_pcan(
+            hand_type=HandType.LEFT,
+            hand_device_id=0,
+            canfd_device_id=CANFD_ID,
+            canfd_channel_id=CHANNEL_ID,
+        )
+    elif DEVICE_TYPE == "hcan":
         h = OmniHand2025.create_hand_by_hcan(
             hand_type=HandType.LEFT,
             hand_device_id=0,
@@ -215,6 +222,8 @@ def hand():
             canfd_device_id=CANFD_ID,
             canfd_channel_id=CHANNEL_ID,
         )
+    if h is None:
+        pytest.skip(f"{DEVICE_TYPE} device not available")
     h.set_request_interval(effective_request_interval())
     h.set_frame_recv_timeout(FRAME_RECV_TIMEOUT)
     h.show_data_details(True)
@@ -582,9 +591,9 @@ if __name__ == "__main__":
 
     print("=== OmniHand 2025 Test ===")
     print(f"Transport:        {DEVICE_TYPE}")
-    if DEVICE_TYPE in ("zlgcan", "hcan"):
+    if DEVICE_TYPE in ("zlgcan", "hcan", "pcan"):
         print(f"Channel ID:       {CHANNEL_ID}")
-    if DEVICE_TYPE in ("zlgcan", "hcan"):
+    if DEVICE_TYPE in ("zlgcan", "hcan", "pcan"):
         print(f"CANFD ID:         {CANFD_ID}")
     if DEVICE_TYPE == "socketcan":
         print(f"CAN Interface:    {CAN_IF}")

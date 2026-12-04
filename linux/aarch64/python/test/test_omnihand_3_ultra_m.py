@@ -45,7 +45,7 @@ from omnihand import (
 )
 
 
-TRANSPORTS = ("zlgcan", "hcan", "socketcan")
+TRANSPORTS = ("zlgcan", "hcan", "pcan", "socketcan")
 DEVICE_TYPE = "zlgcan"
 REQUEST_INTERVAL = 5
 CHANNEL_ID = 0
@@ -138,7 +138,13 @@ def _create_hand():
         "hand_type": HAND_TYPE,
         "hand_device_id": DEVICE_ID,
     }
-    if DEVICE_TYPE == "hcan":
+    if DEVICE_TYPE == "pcan":
+        return OmniHand3UltraM.create_hand_by_pcan(
+            **common,
+            canfd_device_id=CANFD_ID,
+            canfd_channel_id=CHANNEL_ID,
+        )
+    elif DEVICE_TYPE == "hcan":
         return OmniHand3UltraM.create_hand_by_hcan(
             **common,
             canfd_device_id=CANFD_ID,

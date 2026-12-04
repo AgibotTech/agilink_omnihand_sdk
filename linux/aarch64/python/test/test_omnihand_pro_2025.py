@@ -3,7 +3,7 @@
 
 """Hardware tests for OmniHand Pro 2025 (O12).
 
-Transport: zlgcan | hcan | socketcan (Linux only), selected with ``-d`` or
+Transport: zlgcan | hcan | pcan | socketcan (Linux only), selected with ``-d`` or
 ``OMNIHAND_DEVICE_TYPE``. The direct CLI follows the C++ gtest options.
 """
 
@@ -25,7 +25,7 @@ REQUEST_INTERVAL = 5
 CANFD_ID = 0
 CHANNEL_ID = 0
 CAN_IF = "can0"
-TRANSPORTS = ("zlgcan", "hcan", "socketcan")
+TRANSPORTS = ("zlgcan", "hcan", "pcan", "socketcan")
 
 
 def _apply_config():
@@ -71,10 +71,10 @@ def _apply_config():
 
     if "--help" in argv or "-h" in argv:
         print("Usage: python test_omnihand_pro_2025.py [-f INTERVAL] [-d DEVICE] [-i CANFD_ID] [-c CHANNEL] [--can-if IF]")
-        print("  -d DEVICE    zlgcan | hcan | socketcan (default: zlgcan)")
+        print("  -d DEVICE    zlgcan | hcan | pcan | socketcan (default: zlgcan)")
         print("  -f INTERVAL  Request interval 0-100ms (default: 5)")
-        print("  -i CANFD_ID  HCAN/ZLG adapter index (default: 0)")
-        print("  -c CHANNEL   HCAN/ZLG channel index (default: 0)")
+        print("  -i CANFD_ID  HCAN/ZLG/PCAN adapter index (default: 0)")
+        print("  -c CHANNEL   HCAN/ZLG/PCAN channel index (default: 0)")
         print("  --can-if IF  SocketCAN interface (default: can0)")
         raise SystemExit(0)
     sys.argv = argv
@@ -96,7 +96,15 @@ if not 0 <= CANFD_ID <= 255 or not 0 <= CHANNEL_ID <= 255:
 def hand():
     """Create and initialize OmniHand Pro 2025 instance for testing"""
     # Create hand instance based on device type
-    if DEVICE_TYPE == "hcan":
+    if DEVICE_TYPE == "pcan":
+        hand = OmniHandPro2025.create_hand_by_pcan(
+            hand_type=HandType.LEFT,
+            hand_device_id=OmniHandPro2025.kDefaultHandDeviceId,
+            canfd_device_id=CANFD_ID,
+            canfd_channel_id=CHANNEL_ID
+        )
+        print("[Info]: Using PCAN device")
+    elif DEVICE_TYPE == "hcan":
         hand = OmniHandPro2025.create_hand_by_hcan(
             hand_type=HandType.LEFT,
             hand_device_id=OmniHandPro2025.kDefaultHandDeviceId,
@@ -122,10 +130,12 @@ def hand():
             canfd_channel_id=CHANNEL_ID
         )
         print("[Info]: Using ZLG CAN device")
+    if hand is None:
+        pytest.skip(f"{DEVICE_TYPE} device not available")
     hand.set_request_interval(REQUEST_INTERVAL)
     hand.set_frame_recv_timeout(300)
     print(f"[Info]: Request interval={REQUEST_INTERVAL}ms, receive timeout=300ms")
-    if DEVICE_TYPE in ("zlgcan", "hcan"):
+    if DEVICE_TYPE in ("zlgcan", "hcan", "pcan"):
         print(f"[Info]: Adapter={CANFD_ID}, channel={CHANNEL_ID}")
     yield hand
     # Cleanup: explicitly delete the hand instance to ensure proper resource cleanup

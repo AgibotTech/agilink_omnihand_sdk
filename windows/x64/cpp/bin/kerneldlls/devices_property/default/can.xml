@@ -84,6 +84,9 @@
 				<option type="int32" value="85" desc="USBCANFD-800H" />
 				<option type="int32" value="86" desc="BG002" />
 				<option type="int32" value="87" desc="BG004" />
+				<option type="int32" value="88" desc="USBCAN_E_PD" />
+				<option type="int32" value="89" desc="ECUFLASH-200" />
+				<option type="int32" value="131" desc="PCIE-LIN-1200U" />
 			</options>
 		</meta>
 		<PCI5121 stream="PCI5121" case="parent-value=1">
@@ -825,5 +828,32 @@
 				</meta>
 			</include_file>
 		</BG004>
+		<USBCAN_E_PD stream="USBCAN_E_PD" case="parent-value=88">
+			<include_file>
+				<value>usbcan_e_pd.xml</value>
+				<meta>
+					<type>string</type>
+					<desc>USBCAN_E_PDconfig file</desc>
+				</meta>
+			</include_file>
+		</USBCAN_E_PD>
+		<ECUFLASH-200 stream="ECUFLASH-200" case="parent-value=89">
+			<include_file>
+				<value>ecuflash-200.xml</value>
+				<meta>
+					<type>string</type>
+					<desc>ECUFLASH-200 config file</desc>
+				</meta>
+			</include_file>
+		</ECUFLASH-200>
+		<PCIE-LIN-1200U stream="PCIE-LIN-1200U" case="parent-value=131">
+			<include_file>
+				<value>pcie-lin-1200u.xml</value>
+				<meta>
+					<type>string</type>
+					<desc>PCIE-LIN-1200U config file</desc>
+				</meta>
+			</include_file>
+		</PCIE-LIN-1200U>
 	</DeviceType>
 </info>

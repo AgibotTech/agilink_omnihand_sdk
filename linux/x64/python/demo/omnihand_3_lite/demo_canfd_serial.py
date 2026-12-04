@@ -31,7 +31,7 @@ def main():
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'socketcan'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan', 'socketcan'], default='zlgcan',
                         help='CAN device type: zlgcan (ZLG USB CANFD), hcan (HCAN USB CANFD), socketcan (Linux only), default: zlgcan')
     parser.add_argument('--canfd-channel-id', type=int, default=0,
                         help='CANFD channel index, default: 0')
@@ -41,7 +41,14 @@ def main():
     
     # Create O4 hand instance using CANFD serial number based on device type
     # Replace "YOUR_SERIAL_NUMBER" with actual serial number (supports partial matching)
-    if args.device == 'hcan':
+    if args.device == 'pcan':
+        hand = OmniHand3Lite.create_hand_by_pcan(
+            hand_type=HandType.LEFT,
+            hand_device_id=OmniHand3Lite.kDefaultHandDeviceId,
+            pcan_serial_number="",  # Empty string will match first device
+            canfd_channel_id=args.canfd_channel_id
+        )
+    elif args.device == 'hcan':
         hand = OmniHand3Lite.create_hand_by_hcan(
             hand_type=HandType.LEFT,
             hand_device_id=OmniHand3Lite.kDefaultHandDeviceId,

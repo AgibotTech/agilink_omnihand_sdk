@@ -15,7 +15,7 @@ from omnihand import OmniHand2025, HandType
 
 def main():
     parser = argparse.ArgumentParser(description='OmniHand 2025 Joint Angle Control Demo')
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'rs485'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan', 'rs485'], default='zlgcan',
                         help='CAN device type: zlgcan (ZLG USB CANFD) or hcan (HCAN USB CANFD), default: zlgcan')
     args = parser.parse_args()
     
@@ -24,7 +24,9 @@ def main():
     print("=" * 50)
     
     # Create OmniHand 2025 instance by device type
-    if args.device == 'hcan':
+    if args.device == 'pcan':
+        hand = OmniHand2025.create_hand_by_pcan(hand_type=HandType.RIGHT)
+    elif args.device == 'hcan':
         hand = OmniHand2025.create_hand_by_hcan(hand_type=HandType.RIGHT)
     elif args.device == 'rs485':
         hand = OmniHand2025.create_hand_by_rs485(hand_type=HandType.RIGHT, uart_port='COM7')

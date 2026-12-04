@@ -95,13 +95,13 @@ void RunDemo(agilink::omnihand::OmniHand3Lite& hand, const char* name) {
 
 int main(int argc, char** argv) {
   if (demo::HelpRequested(argc, argv)) {
-    demo::PrintUsage(argv[0], {"zlgcan", "hcan", "socketcan", "rs485"},
+    demo::PrintUsage(argv[0], {"zlgcan", "hcan", "pcan", "socketcan", "rs485"},
                      "  --model s|m        H3L model (default: s)\n");
     return 0;
   }
   try {
     const auto options = demo::ParseOptions(
-        argc, argv, {"zlgcan", "hcan", "socketcan", "rs485"}, {"--model"});
+        argc, argv, {"zlgcan", "hcan", "pcan", "socketcan", "rs485"}, {"--model"});
     auto hand = CreateHand(options);
     if (options.hand == "both") {
       auto right = CreateHand(options, true);

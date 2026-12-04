@@ -158,7 +158,7 @@ fi
 
 if (( ${#IFACES[@]} == 0 )); then
   log "no can interfaces found (nothing to do)"
-  log "hint: 'ip link show' should list canN; if not, see SOCKETCAN_SETUP.md sections 1-2"
+  log "hint: 'ip link show' should list canN; if not, see release/doc/en/SOCKETCAN_SETUP.md sections 1-2"
   exit 0
 fi
 

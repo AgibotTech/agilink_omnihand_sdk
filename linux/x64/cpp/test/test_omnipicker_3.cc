@@ -9,7 +9,7 @@
  *   ./test_omnipicker_3 [-d TRANSPORT] [-c CHANNEL] [-i CANFD_ID] [-f INTERVAL]
  *                       [--device-id ID] [--can-if IF] [-p PORT]
  *
- *   -d TRANSPORT     Backend: zlgcan | hcan | socketcan | rs485 (default: zlgcan)
+ *   -d TRANSPORT     Backend: zlgcan | hcan | pcan | socketcan | rs485 (default: zlgcan)
  *   -p PORT          Serial port for rs485, e.g. /dev/ttyUSB0 or COM7 (required).
  *                    A positional port after -d rs485 is also accepted.
  *   --device-id ID   Hand device ID to address (default: 1). Unlike the O10 tests this
@@ -17,8 +17,8 @@
  *                    because writing the device id is inherently risky and a failed
  *                    restore leaves the unit unreachable.
  *   --can-if IF      SocketCAN interface name, socketcan only (default: can0)
- *   -c CHANNEL       CAN channel index for zlgcan / hcan (default: 0)
- *   -i CANFD_ID      Adapter device index for zlgcan / hcan (default: 0)
+ *   -c CHANNEL       CAN channel index for zlgcan / hcan / pcan (default: 0)
+ *   -i CANFD_ID      Adapter device index for zlgcan / hcan / pcan (default: 0)
  *   -f INTERVAL      Request interval in ms (default: 5, max: 100)
  *
  * @note Registers known to be unimplemented on current OP3 firmware (0x03 current
@@ -63,6 +63,7 @@ namespace oh = agilink::omnihand;
 enum class CanfdTransport {
   kZlgcan,
   kHcan,
+  kPcan,
   kSocketCan,
   kRs485,
 };
@@ -110,11 +111,14 @@ std::optional<CanfdTransport> ParseTransport(std::string s) {
   std::transform(s.begin(), s.end(), s.begin(),
                  [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   if (s == "zlgcan") return CanfdTransport::kZlgcan;
+  if (s == "pcan") {
+    return CanfdTransport::kPcan;
+  }
   if (s == "hcan") return CanfdTransport::kHcan;
   if (s == "socketcan") return CanfdTransport::kSocketCan;
   if (s == "rs485") return CanfdTransport::kRs485;
   std::cerr << "Invalid -d value: " << s
-            << "; expected zlgcan, hcan, socketcan or rs485\n";
+            << "; expected zlgcan, hcan, pcan, socketcan or rs485\n";
   return std::nullopt;
 }
 
@@ -145,6 +149,15 @@ std::unique_ptr<oh::OmniPicker3> CreateHandForTransport() {
       return OmniPicker3::createHandByHcan(kFactoryHandType, device_id,
                                            static_cast<uint8_t>(g_canfd_id),
                                            static_cast<uint8_t>(g_channel_id));
+    case CanfdTransport::kPcan:
+#if defined(_WIN32) || defined(__APPLE__)
+      return agilink::omnihand::OmniPicker3::createHandByPcan(
+          kFactoryHandType, device_id, static_cast<uint8_t>(g_canfd_id),
+          static_cast<uint8_t>(g_channel_id));
+#else
+      AgilinkLogger::get().errorf(TAG, "On Linux use -d socketcan --can-if can0 for PCAN");
+      return nullptr;
+#endif
     case CanfdTransport::kSocketCan:
 #if defined(__linux__)
       return OmniPicker3::createHandSocketCan(kFactoryHandType, device_id, g_can_if);
@@ -314,6 +327,22 @@ TEST_F(OmniPicker3Test, GetVendorInfo) {
 
   ASSERT_NE(vendor_info.dof, 0) << "GetVendorInfo timed out";
   EXPECT_EQ(vendor_info.dof, kDoF);
+}
+
+TEST_F(OmniPicker3Test, GetHardwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetHardwareVersion();
+  EXPECT_EQ(version, vendor.hardwareVersion);
+}
+
+TEST_F(OmniPicker3Test, GetFirmwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetFirmwareVersion();
+  EXPECT_EQ(version, vendor.softwareVersion);
 }
 
 TEST_F(OmniPicker3Test, GetDeviceInfo) {
@@ -512,27 +541,53 @@ TEST_F(OmniPicker3Test, MixControlByStrokeNegativeAtClosedEnd) {
   std::this_thread::sleep_for(kStrokeSettleTime);
 }
 
-// GetStroke is a read-only 0x14 request: once settled it reports the target, and repeated reads
-// stay put. Hardware runs on 2026-11-09 drifted at most 4 counts over five reads at rest.
+// GetStroke is a read-only 0x14 request. Confirm the gripper has settled near
+// the target before measuring drift; a fixed delay can end during its approach.
 TEST_F(OmniPicker3Test, GetStrokeReadsWithoutMoving) {
   RequireDevice();
 
   constexpr int16_t kTarget = 5000;  // 50.00 mm
   constexpr int16_t kMaxDriftAtRest = 50;  // 0.50 mm
+  const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
   ASSERT_TRUE(hand_->MixControlByStroke(kTarget).has_value()) << "no reply to the move command";
   std::this_thread::sleep_for(kStrokeSettleTime);
 
+  std::vector<int> settling_reads;
+  bool settled = false;
+  while (std::chrono::steady_clock::now() < deadline) {
+    const auto stroke = hand_->GetStroke();
+    ASSERT_TRUE(stroke.has_value()) << "no reply while waiting for the stroke to settle";
+    settling_reads.push_back(*stroke);
+    if (settling_reads.size() >= 5) {
+      const auto first = settling_reads.end() - 5;
+      const auto [lo, hi] = std::minmax_element(first, settling_reads.end());
+      if (*hi - *lo <= 10 && *lo >= kTarget - kStrokeTolerance
+          && *hi <= kTarget + kStrokeTolerance) {
+        settled = true;
+        break;
+      }
+    }
+    std::this_thread::sleep_until(std::min(deadline,
+        std::chrono::steady_clock::now() + std::chrono::milliseconds(200)));
+  }
+  AgilinkLogger::get().infof(TAG, "[GetStroke] settling reads: %s", JoinValues(settling_reads).c_str());
+  ASSERT_TRUE(settled) << "stroke did not settle near " << kTarget
+                       << " within 5 seconds: " << JoinValues(settling_reads);
+
   std::vector<int> reads;
   for (int i = 0; i < 5; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
     const std::optional<int16_t> stroke = hand_->GetStroke();
     ASSERT_TRUE(stroke.has_value()) << "no reply to read " << i;
     reads.push_back(*stroke);
-    std::this_thread::sleep_for(std::chrono::milliseconds(200));
   }
   AgilinkLogger::get().infof(TAG, "[GetStroke] reads at rest: %s", JoinValues(reads).c_str());
 
+  for (const int stroke : reads) {
+    EXPECT_NEAR(stroke, kTarget, kStrokeTolerance) << "read does not match the settled target";
+  }
+  reads.push_back(settling_reads.back());
   const auto [lo, hi] = std::minmax_element(reads.begin(), reads.end());
-  EXPECT_NEAR(reads.front(), kTarget, kStrokeTolerance) << "read does not match the settled target";
   EXPECT_LE(*hi - *lo, kMaxDriftAtRest) << "stroke changed between read-only requests";
 }
 
@@ -949,12 +1004,12 @@ int main(int argc, char** argv) {
           << "OmniPicker 3 Test\n\n"
           << "Usage: " << argv[0] << " [options]\n\n"
           << "Options:\n"
-          << "  -d, --device NAME    zlgcan | hcan | socketcan | rs485 (default: zlgcan)\n"
+          << "  -d, --device NAME    zlgcan | hcan | pcan | socketcan | rs485 (default: zlgcan)\n"
           << "  -p, --port PORT      RS485 serial port (required for rs485), baudrate 460800\n"
           << "                       A positional port after -d rs485 is also accepted\n"
           << "  --device-id ID       hand device ID to address (default: 1); never written by this suite\n"
-          << "  -c CHANNEL           CAN channel (zlgcan/hcan), default 0\n"
-          << "  -i CANFD_ID          adapter index (zlgcan/hcan), default 0\n"
+          << "  -c CHANNEL           CAN channel (zlgcan/hcan/pcan), default 0\n"
+          << "  -i CANFD_ID          adapter index (zlgcan/hcan/pcan), default 0\n"
           << "  --can-if IFACE       SocketCAN iface (socketcan), default can0\n"
           << "  -f INTERVAL          request interval ms, default 5, max 100\n"
           << "\nExample:\n"
@@ -995,6 +1050,9 @@ int main(int argc, char** argv) {
       break;
     case CanfdTransport::kHcan:
       AgilinkLogger::get().infof(TAG, "Transport: hcan");
+      break;
+    case CanfdTransport::kPcan:
+      AgilinkLogger::get().infof(TAG, "Transport: pcan");
       break;
     case CanfdTransport::kSocketCan:
       AgilinkLogger::get().infof(TAG, "Transport: socketcan  can_if=%s", g_can_if.c_str());
