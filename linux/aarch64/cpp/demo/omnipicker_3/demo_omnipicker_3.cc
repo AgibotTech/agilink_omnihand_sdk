@@ -93,12 +93,12 @@ void ReadSensors(agilink::omnihand::OmniPicker3& hand) {
 
 int main(int argc, char** argv) {
   if (demo::HelpRequested(argc, argv)) {
-    demo::PrintUsage(argv[0], {"zlgcan", "hcan", "socketcan", "rs485"});
+    demo::PrintUsage(argv[0], {"zlgcan", "hcan", "pcan", "socketcan", "rs485"});
     return 0;
   }
   try {
     const auto options = demo::ParseOptions(
-        argc, argv, {"zlgcan", "hcan", "socketcan", "rs485"});
+        argc, argv, {"zlgcan", "hcan", "pcan", "socketcan", "rs485"});
     if (options.hand == "both") {
       throw std::invalid_argument("OP3 demo controls one gripper per process");
     }

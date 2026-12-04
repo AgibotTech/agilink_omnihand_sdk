@@ -65,7 +65,7 @@ def parse_args():
     parser.add_argument('-o', '--output', default='joint_rad_sweep.csv',
                         help='Output CSV path (default: joint_rad_sweep.csv)')
     parser.add_argument('-d', '--device', default='zlgcan',
-                        choices=['zlgcan', 'hcan', 'rs485', 'zlgcan_tcp', 'usb', 'socketcan'])
+                        choices=['zlgcan', 'hcan', 'pcan', 'rs485', 'zlgcan_tcp', 'usb', 'socketcan'])
     parser.add_argument('--hand-id', type=int, default=OmniHand2025.kDefaultHandDeviceId)
     parser.add_argument('--canfd-device-id', type=int, default=0)
     parser.add_argument('--canfd-channel-id', type=int, default=0)
@@ -84,7 +84,11 @@ def parse_args():
 def create_hand(args):
     common = dict(hand_type=HandType.LEFT if args.hand == 'left' else HandType.RIGHT,
                   hand_device_id=args.hand_id)
-    if args.device == 'hcan':
+    if args.device == 'pcan':
+        return OmniHand2025.create_hand_by_pcan(
+            **common, canfd_device_id=args.canfd_device_id,
+            canfd_channel_id=args.canfd_channel_id)
+    elif args.device == 'hcan':
         return OmniHand2025.create_hand_by_hcan(
             **common, canfd_device_id=args.canfd_device_id,
             canfd_channel_id=args.canfd_channel_id)

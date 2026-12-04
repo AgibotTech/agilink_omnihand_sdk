@@ -31,10 +31,13 @@ struct CanConnectionInfo {
   enum class UsbCanAdapter {
     ZLG,
     HCAN,
+    PCAN,  // Windows PCAN-Basic / macOS libusb; Linux uses socket_can.
   };
   UsbCanAdapter adapter = UsbCanAdapter::ZLG;
   uint8_t adapter_index = 0;
   uint8_t channel = 0;
+  // PCAN uses the identity returned by ScanPcanDevices() (Windows GUID/handle
+  // or macOS USB port topology).
   std::string serial_number;
 };
 

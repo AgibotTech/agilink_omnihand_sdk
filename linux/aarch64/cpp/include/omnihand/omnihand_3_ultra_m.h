@@ -1,4 +1,4 @@
-﻿// Copyright (c) 2025, Agibot Co., Ltd.
+// Copyright (c) 2025, Agibot Co., Ltd.
 // AGILINK OmniHand SDK is licensed under Mulan PSL v2
 
 /**
@@ -10,9 +10,7 @@
 #ifndef AGILINK_OMNIHAND_3_ULTRA_M_H
 #define AGILINK_OMNIHAND_3_ULTRA_M_H
 
-// Lets clients retain support for SDK releases without motor discovery and OTA.
-#define OMNIHAND_H3UM_MOTOR_OTA_API 6
-
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -166,6 +164,12 @@ inline std::string H3UMErrorReportToString(const JointMotorErrorReport& report) 
   return s;
 }
 
+// Whole-hand error flags and status for H3UM T1.5 only.
+struct H3UMHandDetailInfo {
+  uint32_t error_flags{};
+  HandDetailInfo status{};  // Bus voltage (mV), bus current (mA), temperature (°C).
+};
+
 /**
  * @brief OmniHand 3 Ultra M T1.3/T1.5 interface class
  *
@@ -202,6 +206,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   static constexpr uint16_t kDefaultTactileSocPort = 19009;
 
   static constexpr uint8_t GetDefaultHandDeviceId(h3um::H3UMRevision revision) {
+    if (revision == h3um::H3UMRevision::UNKNOWN) {
+      return kBroadcastHandDeviceId;
+    }
     return revision == h3um::H3UMRevision::T1P5
         ? kT1P5DefaultHandDeviceId
         : kT1P3DefaultHandDeviceId;
@@ -212,11 +219,27 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   // ============ Factory Methods ============
   // Address discovery assumes one hand on the selected CAN channel.
   // Without a broadcast reply, discovery tries kT1P3DefaultHandDeviceId.
+  // No application reply keeps an initialized transport with UNKNOWN revision.
   // Creates this product from one context; retains its identity and callback.
   // Invalid configuration/reuse throws; initialization failure returns nullptr.
   static std::unique_ptr<OmniHand3UltraM> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
+  static std::unique_ptr<OmniHand3UltraM> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  // Uses the exact device identity returned by ScanPcanDevices().
+  static std::unique_ptr<OmniHand3UltraM> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+#endif
+
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
@@ -224,7 +247,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param canfd_device_id CANFD device ID
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByZlgcan(
       HandType hand_type,
@@ -240,7 +263,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param usbcanfd_serial_number USB CANFD serial number
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByZlgcan(
       HandType hand_type,
@@ -248,16 +271,17 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @note Automatically detects T1.3/T1.5 from the reported active DOF.
    * @param hand_type Hand type (left/right)
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param can_interface CAN interface name (e.g. "can0")
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandSocketCan(
       HandType hand_type,
@@ -265,11 +289,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       const std::string& can_interface = "can0",
       CommunicationLogOptions log_options = {});
 
-  static std::unique_ptr<OmniHand3UltraM> createHandT1P5SocketCan(
-      HandType hand_type,
-      uint8_t hand_device_id,
-      const std::string& can_interface = "can0",
-      CommunicationLogOptions log_options = {});
 #endif
 
   /**
@@ -279,16 +298,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param canfd_device_id CANFD device ID
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByHcan(
-      HandType hand_type,
-      uint8_t hand_device_id,
-      uint8_t canfd_device_id,
-      uint8_t canfd_channel_id = 0,
-      CommunicationLogOptions log_options = {});
-
-  static std::unique_ptr<OmniHand3UltraM> createHandT1P5ByHcan(
       HandType hand_type,
       uint8_t hand_device_id,
       uint8_t canfd_device_id,
@@ -302,7 +314,7 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    * @param hand_device_id 0 broadcasts to discover the device ID; nonzero skips broadcast.
    * @param hcan_serial_number HCAN serial number
    * @param canfd_channel_id CANFD channel ID
-   * @return A hand instance, or nullptr if connection or revision detection fails.
+   * @return A hand instance, or nullptr if the transport fails to initialize.
    */
   static std::unique_ptr<OmniHand3UltraM> createHandByHcan(
       HandType hand_type,
@@ -311,12 +323,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
 
-  static std::unique_ptr<OmniHand3UltraM> createHandT1P5ByHcan(
-      HandType hand_type,
-      uint8_t hand_device_id,
-      const std::string& hcan_serial_number,
-      uint8_t canfd_channel_id = 0,
-      CommunicationLogOptions log_options = {});
 
   virtual uint8_t GetDefaultNonPrivateHandDeviceId() const = 0;
 
@@ -330,6 +336,9 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   *       binding; ROS2 node code should call this instead of hard-coding the list.
   */
   std::vector<std::string> GetJointNames() const override {
+    if (revision_ == h3um::H3UMRevision::UNKNOWN) {
+      return {};
+    }
     return revision_ == h3um::H3UMRevision::T1P5
         ? h3um::OmniHand3UltraMSolver::kT1P5JointNames
         : h3um::OmniHand3UltraMSolver::kT1P3JointNames;
@@ -454,50 +463,6 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    */
   virtual bool GetAllTactile(AllTactileFrame& frame) { (void)frame; return false; }
 
-  // ============ T1.5 Extended API ============
-  // Synchronous Eyou motor upgrade, currently supported over T1.5 CAN only.
-  // Owns pass-through entry and cleanup on success, failure and exceptions.
-  // Suspend other hand requests until this returns. Do not reenter hand
-  // methods from progress callbacks. Progress counts acknowledged 1KB blocks;
-  // errors use SDK OtaErrorCode values, not the motor's raw status byte.
-  // Success requires all block CRC replies, App detection and exit command delivery.
-  // Returns the confirmed App version on success, or empty on failure.
-  // An interrupted upgrade can be restarted from offset 0 when the motor is in Boot.
-  // Wait 0~60000 ms after each pass-through switch; default 180 ms.
-  virtual std::string UpdateJointMotorFirmware(
-      uint8_t node_id, const std::string& file_name,
-      OtaProgressCallback progress_callback = nullptr,
-      int pass_through_wait_ms = 180) {
-    (void)node_id;
-    (void)file_name;
-    (void)pass_through_wait_ms;
-    if (progress_callback) {
-      progress_callback(static_cast<int>(OtaErrorCode::AGILINK_OTA_NOT_SUPPORTED),
-                        0, OtaProgressStatus::AGILINK_OTA_ERROR);
-    }
-    return {};
-  }
-
-  // Read register 0x28 for motor indices 1~21; returns empty on failure or unsupported revision.
-  virtual std::string GetMotorVersion(uint8_t joint_motor_index) const {
-    (void)joint_motor_index;
-    return {};
-  }
-
-  /**
-   * @brief Reads one motor's detailed diagnostic state through register 0x81.
-   * @param joint_motor_index Motor index, 1~21; 0 (all motors) is not supported.
-   * @param info Output in protocol units; cleared on failure.
-   * @return true for a complete reply; false for an invalid index, unsupported
-   *         revision, communication failure, or a reply shorter than 31 bytes.
-   */
-  virtual bool GetMotorDiagnosticInfo(uint8_t joint_motor_index,
-                                      H3UMMotorDiagnosticInfo& info) const {
-    (void)joint_motor_index;
-    info = {};
-    return false;
-  }
-
   TimestampedResult<int16_t> GetTemperatureOfPalmWithTimestamp() const;
   TimestampedResult<int16_t> GetTemperatureOfPowerWithTimestamp() const;
 
@@ -518,24 +483,11 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
   virtual void ClearAllErrorReport() {}
   virtual void ClearErrorReport(unsigned char joint_motor_index) { (void)joint_motor_index; }
 
-  // Append new virtual APIs to preserve the slots of existing declarations.
-  // Scan global nodes 1~21 over T1.5 CAN; owns pass-through entry and cleanup.
-  // Attempts cleanup before returning or propagating a callback exception.
-  // Each valid reply invokes callback(node_id, in_boot, version) synchronously.
-  // Probe Boot first, then CANopen on no valid Boot reply; absent nodes are skipped.
-  // Returns true after a completed scan and exit delivery, even with no nodes.
-  // Suspend other hand requests until this returns.
-  // Callbacks must not reenter hand methods.
-  // Callback exceptions propagate to the caller. No Python binding.
-  // Wait 0~60000 ms after each pass-through switch; default 20 ms.
-  virtual bool ScanJointMotorFirmware(
-      std::function<void(uint8_t node_id, bool in_boot,
-                         const std::string& version)> callback,
-      int pass_through_wait_ms = 20) {
-    (void)callback;
-    (void)pass_through_wait_ms;
-    return false;
-  }
+  // T1.5 only. Each method sends one request and returns nullopt on failure.
+  // Status is reported in mV, mA and degrees Celsius.
+  std::optional<H3UMHandDetailInfo> GetHandDetailInfo() const;  // 0x26/0x00
+  std::optional<uint32_t> GetHandErrorFlags() const;            // 0x26/0x01
+  std::optional<HandDetailInfo> GetHandStatus() const;           // 0x26/0x02
 
  protected:
   OmniHand3UltraM() = default;
@@ -551,6 +503,10 @@ class AGIBOT_EXPORT OmniHand3UltraM : public OmniHand,
    */
   void Reset(uint8_t device_id, HandType hand_type, h3um::H3UMRevision revision);
   void OnHandTypeChanged() override;
+  virtual bool ReadHandDetailRegister(uint8_t, uint8_t*, size_t) const {
+    return false;
+  }
+
 
   /**
    * @brief Per-joint linear rad <-> motor-tick solver for OmniHand 3 Ultra.

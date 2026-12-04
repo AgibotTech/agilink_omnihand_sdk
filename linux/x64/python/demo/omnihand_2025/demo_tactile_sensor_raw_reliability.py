@@ -30,14 +30,21 @@ def main():
     
     import argparse
     parser = argparse.ArgumentParser(description='OmniHand 2025 Tactile Sensor Raw Data Reliability Test')
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'rs485'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan', 'rs485'], default='zlgcan',
                         help='CAN device type: zlgcan (ZLG USB CANFD) or hcan (HCAN USB CANFD), default: zlgcan')
     args = parser.parse_args()
     
     # Create hand instance: left hand, channel 0 based on device type
     print("Creating hand instance (Left hand, channel 0)...")
     try:
-        if args.device == 'hcan':
+        if args.device == 'pcan':
+            hand = OmniHand2025.create_hand_by_pcan(
+                hand_type=HandType.LEFT,
+                hand_device_id=OmniHand2025.kDefaultHandDeviceId,
+                canfd_device_id=0,
+                canfd_channel_id=0
+            )
+        elif args.device == 'hcan':
             hand = OmniHand2025.create_hand_by_hcan(
                 hand_type=HandType.LEFT,
                 hand_device_id=OmniHand2025.kDefaultHandDeviceId,

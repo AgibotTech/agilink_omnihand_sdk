@@ -316,6 +316,20 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
   static std::unique_ptr<OmniPicker2025> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
+  static std::unique_ptr<OmniPicker2025> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  // Uses the exact device identity returned by ScanPcanDevices().
+  static std::unique_ptr<OmniPicker2025> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+#endif
+
   /**
    * @brief Show device information via USB Fibre protocol (device type, serial number, firmware version, CAN node ID).
    * @note This is equivalent to typing "ref0" in the REF-CLI tool.
@@ -327,18 +341,25 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
   // V1.2 DIP-equipped board: switches 1/2 ON, 3-6 OFF before power-on.
   // Firmware: rs485_mode=1, modbus_mode=0; save and reboot after changes.
   // Match the device's baud rate/node ID; uart_stopbits=0 means one stop bit.
+#ifndef __ANDROID__
   static std::unique_ptr<OmniPicker2025> createHandByRs485(
       HandType hand_type, uint8_t hand_device_id,
       const std::string& serial_port, uint32_t baudrate = 115200,
       CommunicationLogOptions log_options = {});
+#endif
 
+#ifndef __ANDROID__
   static std::unique_ptr<OmniPicker2025> createHandByUSB(
       CommunicationLogOptions log_options = {});
+#endif
   // Exact USB descriptor serial number from ScanUsbDevices(); no fallback to
   // another device. Empty retains the default first-device selection.
+#ifndef __ANDROID__
   static std::unique_ptr<OmniPicker2025> createHandByUSB(
       const std::string& usb_serial_number,
       CommunicationLogOptions log_options = {});
+#endif
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -372,9 +393,10 @@ class AGIBOT_EXPORT OmniPicker2025 : public OmniHand {
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @param hand_type Hand type (left/right)

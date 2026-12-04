@@ -530,6 +530,14 @@
 					<desc>脚本使能</desc>
 				</meta>
 			</script_en>
+			<script_status flag="0x0030">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
 			<set_tx_mode flag="0x002C">
 				<value>1</value>
 				<meta>
@@ -554,6 +562,30 @@
 					</options>
 				</meta>
 			</get_tx_mode>
+			<script_reg flag="0x0037">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0038">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0039">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_0>
 		<channel_1 stream="channel_1" case="parent-value=1">
 			<protocol flag="0x0152" at_initcan="pre">
@@ -1010,6 +1042,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x012E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x012F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0130">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0137">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0138">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0139">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_1>
 		<channel_2 stream="channel_2" case="parent-value=2">
 			<protocol flag="0x0252" at_initcan="pre">
@@ -1466,6 +1546,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x022E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x022F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0230">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0237">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0238">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0239">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_2>
 		<channel_3 stream="channel_3" case="parent-value=3">
 			<protocol flag="0x0352" at_initcan="pre">
@@ -1922,6 +2050,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x032E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x032F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0330">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0337">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0338">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0339">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_3>
 		<channel_4 stream="channel_4" case="parent-value=4">
 			<protocol flag="0x0452" at_initcan="pre">
@@ -2378,6 +2554,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x042E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x042F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0430">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0437">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0438">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0439">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_4>
 		<channel_5 stream="channel_5" case="parent-value=5">
 			<protocol flag="0x0552" at_initcan="pre">
@@ -2834,6 +3058,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x052E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x052F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0530">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x00=537">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0538">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0539">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_5>
 		<channel_6 stream="channel_6" case="parent-value=6">
 			<protocol flag="0x0652" at_initcan="pre">
@@ -3290,6 +3562,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x062E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x062F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0630">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0637">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0638">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0639">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_6>
 		<channel_7 stream="channel_7" case="parent-value=7">
 			<protocol flag="0x0752" at_initcan="pre">
@@ -3746,6 +4066,54 @@
 					</options>
 				</meta>
 			</get_device_lin_uds_support>
+			<script_load flag="0x072E">
+				<value>.</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>下载脚本</desc>
+				</meta>
+			</script_load>
+			<script_en flag="0x072F">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>options.int32</type>
+					<desc>脚本使能</desc>
+				</meta>
+			</script_en>
+			<script_status flag="0x0730">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取脚本状态</desc>
+				</meta>
+			</script_status>
+			<script_reg flag="0x0737">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>设置寄存器</desc>
+				</meta>
+			</script_reg>
+			<script_notify flag="0x0738">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>通知寄存器状态改变</desc>
+				</meta>
+			</script_notify>
+			<script_reg_map flag="0x0739">
+				<value>1</value>
+				<meta>
+					<visible>false</visible>
+					<type>string</type>
+					<desc>获取寄存器值</desc>
+				</meta>
+			</script_reg_map>
 		</channel_7>
 	</channel>
 </info>

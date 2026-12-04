@@ -165,7 +165,7 @@ def main():
     parser = argparse.ArgumentParser(description='OmniHand Pro 2025 - CANFD Control (by canfd_id)')
     parser.add_argument('mode', nargs='?', choices=['left', 'right', 'both'], default='left',
                         help='Hand control mode: left, right, or both (default: left)')
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan'], default='zlgcan',
                         help='CAN device type: zlgcan (ZLG USB CANFD) or hcan (HCAN USB CANFD), default: zlgcan')
     args = parser.parse_args()
     mode = args.mode
@@ -182,7 +182,14 @@ def main():
 
     # Helper function to create hand instance
     def create_hand(hand_type, channel_id=0):
-        if device_type == 'hcan':
+        if device_type == 'pcan':
+            return OmniHandPro2025.create_hand_by_pcan(
+                hand_type=hand_type,
+                hand_device_id=hand_device_id,
+                canfd_device_id=canfd_device_id,
+                canfd_channel_id=channel_id
+            )
+        elif device_type == 'hcan':
             return OmniHandPro2025.create_hand_by_hcan(
                 hand_type=hand_type,
                 hand_device_id=hand_device_id,

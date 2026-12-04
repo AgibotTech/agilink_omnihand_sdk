@@ -84,12 +84,12 @@ void RunDemo(agilink::omnihand::OmniHandPro2025& hand, const char* name) {
 
 int main(int argc, char** argv) {
   if (demo::HelpRequested(argc, argv)) {
-    demo::PrintUsage(argv[0], {"zlgcan", "hcan", "socketcan"});
+    demo::PrintUsage(argv[0], {"zlgcan", "hcan", "pcan", "socketcan"});
     return 0;
   }
   try {
     const auto options =
-        demo::ParseOptions(argc, argv, {"zlgcan", "hcan", "socketcan"});
+        demo::ParseOptions(argc, argv, {"zlgcan", "hcan", "pcan", "socketcan"});
     auto hand = CreateHand(options);
     if (options.hand == "both") {
       auto right = CreateHand(options, true);

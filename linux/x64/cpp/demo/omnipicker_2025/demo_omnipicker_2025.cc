@@ -135,7 +135,7 @@ void RunCan(agilink::omnihand::OmniPicker2025& picker) {
 int main(int argc, char** argv) {
   if (demo::HelpRequested(argc, argv)) {
     demo::PrintUsage(
-        argv[0], {"usb", "zlgcan", "hcan", "socketcan", "rs485"},
+        argv[0], {"usb", "zlgcan", "hcan", "pcan", "socketcan", "rs485"},
         "USB: -p PORT selects by COM/tty port, or use --serial USB_SERIAL.\n"
         "Omit both to select the first USB device. USB has no baud rate.\n"
         "  --position N       RS485 target [0,255]; omit to read info only\n"
@@ -145,7 +145,7 @@ int main(int argc, char** argv) {
   }
   try {
     auto options = demo::ParseOptions(
-        argc, argv, {"usb", "zlgcan", "hcan", "socketcan", "rs485"},
+        argc, argv, {"usb", "zlgcan", "hcan", "pcan", "socketcan", "rs485"},
         {"--position"});
     if (options.hand == "both") {
       throw std::invalid_argument("OP1 demo controls one gripper per process");

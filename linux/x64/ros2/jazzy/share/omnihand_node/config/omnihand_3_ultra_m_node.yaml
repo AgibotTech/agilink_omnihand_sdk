@@ -1,7 +1,7 @@
 # OmniHand 3 Ultra M (T1.3/T1.5) Configuration
 # use "/**" to match any namespace below this node, avoid launch changing namespace (e.g. 'h3u_m')
 # top level key mismatch with node FQN (/h3u_m/omnihand_3_ultra_m_param_reader) will cause all parameters to default to the default value.
-# connection_type: "zlgcan" | "hcan" | "socketcan" (socketcan only supported on Linux)
+# connection_type: "zlgcan" | "hcan" | "pcan" | "socketcan" (socketcan only supported on Linux)
 # T1.3/T1.5 is detected automatically by the SDK.
 # hand_device_id: 0 discovers the address; 1-127 selects an explicit address.
 # Automatic discovery assumes one hand per selected CAN channel.

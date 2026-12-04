@@ -2,7 +2,7 @@
 
 [中文文档](README_zh_cn.md)
 
-The OmniHand SDK provides C++ and Python control APIs, kinematics solvers, and ROS2 integration for OmniHand products.
+The OmniHand SDK provides C++ and Python control APIs, an Android Java API, kinematics solvers, and ROS2 integration for OmniHand products.
 
 ## Quick Links
 
@@ -14,6 +14,7 @@ The OmniHand SDK provides C++ and Python control APIs, kinematics solvers, and R
 - **[Linux (x64/amd64)](linux/x64/README.md)**
 - **[Linux (arm64/aarch64)](linux/aarch64/README.md)**
 - **[Windows (x64)](windows/x64/README.md)**
+- **[Android (Java)](android/README.md)**
 
 ## API Documentation
 

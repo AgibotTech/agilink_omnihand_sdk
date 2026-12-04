@@ -41,7 +41,7 @@ from omnihand import (
 )
 
 
-CAN_TRANSPORTS = ("zlgcan", "hcan", "socketcan")
+CAN_TRANSPORTS = ("zlgcan", "hcan", "pcan", "socketcan")
 TRANSPORTS = CAN_TRANSPORTS + ("rs485",)
 
 DEVICE_TYPE = "zlgcan"
@@ -134,7 +134,13 @@ def _create_hand():
         "hand_type": HandType.UNKNOWN,
         "hand_device_id": DEVICE_ID,
     }
-    if DEVICE_TYPE == "hcan":
+    if DEVICE_TYPE == "pcan":
+        return OmniPicker3.create_hand_by_pcan(
+            **common,
+            canfd_device_id=CANFD_ID,
+            canfd_channel_id=CHANNEL_ID,
+        )
+    elif DEVICE_TYPE == "hcan":
         return OmniPicker3.create_hand_by_hcan(
             **common,
             canfd_device_id=CANFD_ID,
@@ -179,7 +185,7 @@ def hand():
         f"\n[Info] transport={DEVICE_TYPE} device_id={DEVICE_ID} "
         f"interval={REQUEST_INTERVAL}ms recv_timeout={FRAME_RECV_TIMEOUT}ms"
     )
-    if DEVICE_TYPE in ("zlgcan", "hcan"):
+    if DEVICE_TYPE in ("zlgcan", "hcan", "pcan"):
         print(f"[Info] canfd_id={CANFD_ID} channel={CHANNEL_ID}")
     elif DEVICE_TYPE == "socketcan":
         print(f"[Info] can_interface={CAN_IF}")

@@ -48,6 +48,21 @@ class AGIBOT_EXPORT OmniHandPro2025 : public OmniHand, public IControlMode {
   static std::unique_ptr<OmniHandPro2025> CreateHand(
       std::shared_ptr<DeviceContext> context);
 
+#if defined(_WIN32) || defined(__APPLE__)
+  // PCAN on Windows/macOS; initialization failure returns nullptr.
+  static std::unique_ptr<OmniHandPro2025> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      uint8_t canfd_device_id, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+
+  // Uses the exact device identity returned by ScanPcanDevices().
+  static std::unique_ptr<OmniHandPro2025> createHandByPcan(
+      HandType hand_type, uint8_t hand_device_id,
+      const std::string& pcan_serial_number, uint8_t canfd_channel_id = 0,
+      CommunicationLogOptions log_options = {});
+#endif
+
+#if !defined(__ANDROID__)
   /**
    * @brief Factory method - CAN communication (ZLG USB CANFD) by canfd_device_id
    * @param hand_type Hand type (left/right)
@@ -81,9 +96,10 @@ class AGIBOT_EXPORT OmniHandPro2025 : public OmniHand, public IControlMode {
       const std::string& usbcanfd_serial_number,
       uint8_t canfd_channel_id = 0,
       CommunicationLogOptions log_options = {});
+#endif
 
 
-#ifdef __linux__
+#if defined(__linux__) && !defined(__ANDROID__)
   /**
    * @brief Factory method - SocketCAN communication (Linux native CAN interface)
    * @param hand_type Hand type (left/right)

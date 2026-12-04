@@ -9,13 +9,13 @@
  * test_omnihand_2025_usb.cc.
  *
  * Transport is selected with -d/--device:
- *   zlgcan | hcan | socketcan | usb | rs485   (default: zlgcan)
+ *   zlgcan | hcan | pcan | socketcan | usb | rs485   (default: zlgcan)
  *
  * Usage:
  *   ./test_omnihand_2025 [options] [-- gtest_options]
  *
  * Common options:
- *   -d, --device NAME  Backend: zlgcan | hcan | socketcan | usb
+ *   -d, --device NAME  Backend: zlgcan | hcan | pcan | socketcan | usb
  *                      (default: zlgcan)
  *   -f INTERVAL        Request interval ms. CAN default 5 (max 100),
  *                      USB default 500 (max 500). Value applies to the
@@ -25,9 +25,9 @@
  *                      caches the current IDs. When specified, SetUp switches
  *                      the IDs and TearDown restores both original IDs.
  *
- * CAN options (zlgcan / hcan / socketcan):
- *   -c CHANNEL         CAN channel index (zlgcan/hcan), default 0
- *   -i CANFD_ID        Adapter device index (zlgcan/hcan), default 0
+ * CAN options (zlgcan / hcan / pcan / socketcan):
+ *   -c CHANNEL         CAN channel index (zlgcan/hcan/pcan), default 0
+ *   -i CANFD_ID        Adapter device index (zlgcan/hcan/pcan), default 0
  *   --can-if IFACE     SocketCAN interface name (socketcan), default can0
  *
  * USB/RS485 options:
@@ -51,6 +51,7 @@
 #include <cmath>
 #include <cstdio>
 #include <ctime>
+#include <future>
 #include <memory>
 #include <string>
 #include <thread>
@@ -71,6 +72,7 @@ static constexpr const char* TAG = "OmniHand2025Test";
 enum class Transport {
   kZlgcan,
   kHcan,
+  kPcan,
   kSocketCan,
   kUsb,
   kRs485,
@@ -113,6 +115,8 @@ static bool g_device_id_specified = false;
 static const char* TransportName(Transport t) {
   switch (t) {
     case Transport::kZlgcan:    return "zlgcan";
+    case Transport::kPcan:
+      return "pcan";
     case Transport::kHcan:      return "hcan";
     case Transport::kSocketCan: return "socketcan";
     case Transport::kUsb:       return "USB";
@@ -205,6 +209,9 @@ static Transport ParseTransport(std::string s) {
   std::transform(s.begin(), s.end(), s.begin(),
                  [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
   if (s == "zlgcan") return Transport::kZlgcan;
+  if (s == "pcan") {
+    return Transport::kPcan;
+  }
   if (s == "hcan") return Transport::kHcan;
   if (s == "socketcan") return Transport::kSocketCan;
   if (s == "usb") return Transport::kUsb;
@@ -236,6 +243,16 @@ class OmniHand2025Test : public ::testing::Test {
               HandType::LEFT, kUseProtocolDefaultIds,
               static_cast<uint8_t>(g_canfd_id),
               static_cast<uint8_t>(g_channel_id));
+          break;
+        case Transport::kPcan:
+#if defined(_WIN32) || defined(__APPLE__)
+          hand_ = agilink::omnihand::OmniHand2025::createHandByPcan(
+              agilink::omnihand::HandType::LEFT, kUseProtocolDefaultIds,
+              static_cast<uint8_t>(g_canfd_id),
+              static_cast<uint8_t>(g_channel_id));
+#else
+          GTEST_SKIP() << "On Linux use -d socketcan --can-if can0 for PCAN";
+#endif
           break;
         case Transport::kSocketCan:
 #if defined(__linux__)
@@ -373,6 +390,22 @@ TEST_F(OmniHand2025Test, GetVendorInfo) {
 // ============================================================================
 // Device ID Tests
 // ============================================================================
+
+TEST_F(OmniHand2025Test, GetHardwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetHardwareVersion();
+  EXPECT_EQ(version, vendor.hardwareVersion);
+}
+
+TEST_F(OmniHand2025Test, GetFirmwareVersion) {
+  RequireDevice();
+  const auto vendor = hand_->GetVendorInfo();
+  ASSERT_NE(vendor.dof, 0) << "GetVendorInfo timed out";
+  const auto version = hand_->GetFirmwareVersion();
+  EXPECT_EQ(version, vendor.softwareVersion);
+}
 
 TEST_F(OmniHand2025Test, GetDeviceInfo) {
   RequireDevice();
@@ -1524,12 +1557,12 @@ static void PrintUsage(const char* prog) {
   AgilinkLogger::get().infof(TAG, "OmniHand 2025 Unified Test (CANFD + USB + RS485)");
   AgilinkLogger::get().infof(TAG, "Usage: %s [options] [-- gtest_options]", prog);
   AgilinkLogger::get().infof(TAG, "Options:");
-  AgilinkLogger::get().infof(TAG, "  -d, --device NAME  Backend: zlgcan | hcan | socketcan | usb | rs485 (default: zlgcan)");
+  AgilinkLogger::get().infof(TAG, "  -d, --device NAME  Backend: zlgcan | hcan | pcan | socketcan | usb | rs485 (default: zlgcan)");
   AgilinkLogger::get().infof(TAG, "  -f INTERVAL        Request interval ms (CAN: default 5, max 100; USB/RS485: default 500, max 500)");
   AgilinkLogger::get().infof(TAG, "  --device-id ID     Optional target ID [1,0x7f]; omitted means discover only");
-  AgilinkLogger::get().infof(TAG, "CAN options (zlgcan/hcan/socketcan):");
-  AgilinkLogger::get().infof(TAG, "  -c CHANNEL         CAN channel (zlgcan/hcan), default 0");
-  AgilinkLogger::get().infof(TAG, "  -i CANFD_ID        Device index (zlgcan/hcan), default 0");
+  AgilinkLogger::get().infof(TAG, "CAN options (zlgcan/hcan/pcan/socketcan):");
+  AgilinkLogger::get().infof(TAG, "  -c CHANNEL         CAN channel (zlgcan/hcan/pcan), default 0");
+  AgilinkLogger::get().infof(TAG, "  -i CANFD_ID        Device index (zlgcan/hcan/pcan), default 0");
   AgilinkLogger::get().infof(TAG, "  --can-if IFACE     SocketCAN iface (socketcan), default can0");
   AgilinkLogger::get().infof(TAG, "USB/RS485 options:");
 #if defined(_WIN32)
@@ -1609,6 +1642,7 @@ int main(int argc, char** argv) {
       break;
     case Transport::kZlgcan:
     case Transport::kHcan:
+    case Transport::kPcan:
       AgilinkLogger::get().infof(TAG, "  channel=%d, canfd_id=%d", g_channel_id, g_canfd_id);
       break;
   }

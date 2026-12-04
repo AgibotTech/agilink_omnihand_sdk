@@ -144,14 +144,14 @@ void RunXense(agilink::omnihand::OmniHand3UltraM& hand) {
 int main(int argc, char** argv) {
   if (demo::HelpRequested(argc, argv)) {
     demo::PrintUsage(
-        argv[0], {"zlgcan", "hcan", "socketcan"},
+        argv[0], {"zlgcan", "hcan", "pcan", "socketcan"},
         "  Device ID defaults to 0: discover address and detect T1.3/T1.5.\n"
         "  --xense           Read visual tactile data instead of motion\n", 0);
     return 0;
   }
   try {
     const auto options =
-        demo::ParseOptions(argc, argv, {"zlgcan", "hcan", "socketcan"},
+        demo::ParseOptions(argc, argv, {"zlgcan", "hcan", "pcan", "socketcan"},
                            {"--xense"}, 0);
     if (options.xense && options.hand == "both") {
       throw std::invalid_argument("Xense demo reads one hand per process");

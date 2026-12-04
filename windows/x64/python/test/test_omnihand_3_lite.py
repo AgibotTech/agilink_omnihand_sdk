@@ -12,7 +12,7 @@ explicitly supplied.
 Transport is selected with ``-d`` when this file is run directly, or with
 ``OMNIHAND_DEVICE_TYPE`` when it is run through pytest:
 
-    zlgcan | hcan | socketcan | rs485
+    zlgcan | hcan | pcan | socketcan | rs485
 
 Examples:
 
@@ -56,7 +56,7 @@ from omnihand import (
 )
 
 
-CAN_TRANSPORTS = ("zlgcan", "hcan", "socketcan")
+CAN_TRANSPORTS = ("zlgcan", "hcan", "pcan", "socketcan")
 TRANSPORTS = CAN_TRANSPORTS + ("rs485",)
 
 DEVICE_TYPE = "zlgcan"
@@ -167,6 +167,12 @@ def _create_hand():
         "hand_type": HAND_TYPE,
         "hand_device_id": 0,
     }
+    if DEVICE_TYPE == "pcan":
+        return getattr(OmniHand3Lite, factory_prefix + "_by_pcan")(
+            **common,
+            canfd_device_id=CANFD_ID,
+            canfd_channel_id=CHANNEL_ID,
+        )
     if DEVICE_TYPE == "hcan":
         return getattr(OmniHand3Lite, factory_prefix + "_by_hcan")(
             **common,

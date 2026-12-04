@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="5dp">
+    <ripple android:color="@color/ripple">
+        <item>
+            <selector>
+                <item android:state_enabled="false">
+                    <shape>
+                        <solid android:color="@color/disabled_surface"/>
+                        <corners android:radius="9dp"/>
+                    </shape>
+                </item>
+                <item>
+                    <shape>
+                        <solid android:color="@color/button_fill"/>
+                        <corners android:radius="9dp"/>
+                    </shape>
+                </item>
+            </selector>
+        </item>
+    </ripple>
+</inset>

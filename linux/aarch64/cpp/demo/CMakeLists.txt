@@ -69,3 +69,17 @@ endif()
 if(BUILD_OMNIHAND_3_ULTRA_M)
   add_subdirectory(omnihand_3_ultra_m)
 endif()
+
+if(APPLE)
+  foreach(_product omnihand_2025 omnihand_pro_2025 omnihand_3_lite
+                   omnihand_3_ultra_m omnipicker_3 omnipicker_2025)
+    if(TARGET demo_${_product})
+      set_target_properties(demo_${_product} PROPERTIES
+        # Link with relocatable paths for the installed SDK and build tree.
+        # Reinstallation then needs no repeated install_name_tool edits.
+        BUILD_WITH_INSTALL_RPATH TRUE
+        INSTALL_RPATH "@loader_path/../../../lib;@loader_path/../../..")
+      install(TARGETS demo_${_product} RUNTIME DESTINATION bin/omnihand/demo)
+    endif()
+  endforeach()
+endif()
