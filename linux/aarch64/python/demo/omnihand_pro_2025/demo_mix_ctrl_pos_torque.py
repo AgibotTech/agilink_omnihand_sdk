@@ -39,7 +39,7 @@ def main():
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'socketcan'], default='zlgcan',
+    parser.add_argument('-d', '--device', choices=['zlgcan', 'hcan', 'pcan', 'socketcan'], default='zlgcan',
                         help='CAN device type: zlgcan (ZLG USB CANFD), hcan (HCAN USB CANFD), socketcan (Linux only), default: zlgcan')
     parser.add_argument('--canfd-device-id', type=int, default=0,
                         help='CANFD device index, default: 0')
@@ -55,7 +55,14 @@ def main():
     print("  Force unit: 0.01 N per joint")
     print("=" * 60)
 
-    if args.device == 'hcan':
+    if args.device == 'pcan':
+        hand = OmniHandPro2025.create_hand_by_pcan(
+            hand_type=HandType.LEFT,
+            hand_device_id=OmniHandPro2025.kDefaultHandDeviceId,
+            canfd_device_id=args.canfd_device_id,
+            canfd_channel_id=args.canfd_channel_id
+        )
+    elif args.device == 'hcan':
         hand = OmniHandPro2025.create_hand_by_hcan(
             hand_type=HandType.LEFT,
             hand_device_id=OmniHandPro2025.kDefaultHandDeviceId,

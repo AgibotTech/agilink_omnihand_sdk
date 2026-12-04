@@ -97,6 +97,16 @@ class AGIBOT_EXPORT OmniHand {
     return "";
   }
 
+  // 0x01/0x03: Read hardware version; failure/unsupported returns 0.0.0.0.
+  virtual Version GetHardwareVersion() const {
+    return {};
+  }
+
+  // 0x01/0x04: Read firmware version; failure/unsupported returns 0.0.0.0.
+  virtual Version GetFirmwareVersion() const {
+    return {};
+  }
+
   virtual std::string GetSN() const {
     return "";
   }

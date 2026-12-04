@@ -27,6 +27,14 @@ Internal protocol and maintenance cases are excluded by default. SDK maintainers
 
 ## Running Tests
 
+H3L supports SocketCAN on Linux. Select the interface with `--can-if`
+(default `can0`); use `--model m` for Lite M (default Lite S):
+
+```sh
+test_omnihand_3_lite -d socketcan --can-if can0
+test_omnihand_3_lite -d socketcan --can-if can1 --model m
+```
+
 OP3 supports ZLG CAN, HCAN, SocketCAN (Linux), and RS485. Choose the
 transport with `-d`; RS485 uses 460800 baud and requires a serial port:
 
